@@ -242,7 +242,8 @@ schedule parameters); it is submitted as the signed-in user — no other user ca
   `oic_list_integrations` (status filter); more than one activated (different majors) → ASK. The scope follows
   the pinned scope choice (instructions.md §Integration scope).
 - **On a refusal say why**, from its reason: not activated (activating is a separate agreement — §Activate),
-  not REST-triggered (SOAP- or event-triggered integrations have no run form), no usable endpoint URL, no usable
+  not REST-triggered (SOAP- or event-triggered integrations have no run form — standalone or inside a project
+  makes no difference), no usable endpoint URL, no usable
   Submit now address or schedule parameters (scheduled), no usable design host.
 - **Do not reopen it unasked:** opening it for another integration replaces the panel, and a run the user is
   waiting for is lost.
