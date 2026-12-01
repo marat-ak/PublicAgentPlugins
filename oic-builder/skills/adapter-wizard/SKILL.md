@@ -270,5 +270,8 @@ Consequences:
 - ⚠ A create that FAILS mid-wizard leaves its stub behind — DELETE the ghost stub before commit, or it
   commits as "Invoke configuration not complete".
 - PREFER edit-in-place over delete/recreate ALWAYS — delete cascades request maps + downstream validity.
+- An edit in place KEEPS the step's connection — the wizard never moves an existing step to another
+  connection. A connection change is `oic_replace_connection` (projects skill §Replace a connection), not
+  a wizard edit and not a delete/recreate.
 - Resume decode (for reference): `ui/load` with the node's `cloudAdapterFilterId` (from GET node) =
   resume; a `cloudAdapterFilter` JSON string = new. Fresh bindingId/artifactId both ways.
