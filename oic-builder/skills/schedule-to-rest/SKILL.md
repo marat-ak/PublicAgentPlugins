@@ -56,9 +56,10 @@ skill (invoke it) — EDIT IN PLACE on the new trigger, never delete and recreat
 2. Resource page: the resource path and the verb are hasEvent fields → `oic_wizard_event`, re-read,
    then tick what the endpoint needs (query parameters, request payload, response payload, headers) →
    `oic_wizard_next`.
-3. Request / response pages: the format and the sample — a sample goes in through `oic_wizard_file`
-   (raw JSON/XML text). The sample comes from the user or the source material; never invent one (the
-   SAMPLE FIDELITY LAW in adapter-wizard).
+3. Request / response pages: the format and the sample — a sample goes in through `oic_wizard_file`:
+   an existing file by reference (its tree path, or the file id of the user's upload), raw JSON/XML text
+   only when you wrote or changed it. The sample comes from the user or the source material; never invent
+   one (the SAMPLE FIDELITY LAW in adapter-wizard).
 4. Summary → `oic_wizard_generate` → `oic_wizard_save` → `oic_commit` → `oic_verify`.
 
 Whatever the request does not decide — path, verb, request/response shape, synchronous response or

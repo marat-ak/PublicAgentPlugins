@@ -64,8 +64,10 @@ built with `oic_reload_blueprint`, never assume a shape. `oic_wizard_save` is th
    combo options are valid only from the LATEST response. The same tool runs a link or a button of the
    page (§Field semantics).
 3. `oic_wizard_file` — file/sample upload (file-browser fields: `SCHEMA_FILE_CHOOSER`, REST
-   `inputContentRequest`): raw text in, the tool base64s + sends it via event, the SERVER parses and
-   returns the detected root-element combo. NEVER send file content through next.
+   `inputContentRequest`): the tool sends the file via event, the SERVER parses and returns the detected
+   root-element combo. A file that EXISTS goes by reference — one the server holds by its tree path, one
+   the user uploaded by its file id; raw text only for a sample you wrote or changed (instructions, By
+   reference). NEVER send file content through next.
 4. `oic_wizard_next` — commit the page and advance. Without deltas the page goes **unchanged**, as the
    designer sends a page nobody touched; pass only the non-event fields you change. It also goes back a page.
 5. Finish at the last enabled page: no response says when, so go to step 6 once no enabled page follows
