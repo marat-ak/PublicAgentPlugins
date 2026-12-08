@@ -20,7 +20,7 @@ read the whole result.
 A workspace is required for BOTH reading a blueprint and editing; the LOCK differs by intent, so choose
 it up front (opening the wrong way wastes a throwaway open):
 
-- **READ a blueprint / inspect** (`oic_get_blueprint`, `oic_get_node`, `oic_get_map_xslt`, …): open
+- **READ a blueprint / inspect** (`oic_blueprint_view`, `oic_get_node`, `oic_get_map_xslt`, …): open
   **WITHOUT the lock** (the default). Read-only, never contends with a human designer.
 - **Any EDIT / mutation** (`oic_set_map_xslt`, structural-node adds, assignments, wizard save, delete —
   anything that changes the integration): requires a workspace opened **WITH the lock**. A workspace
@@ -46,8 +46,8 @@ upgrade).
   authoritative verdict.
 - `oic_release_workspace` — releases the workspace for a human (see "Releasing when done").
 - Reads: `oic_load_blueprint` (already done by `oic_open_integration`) and `oic_get_map_namespaces` (a
-  LIVE mapper read) need the workspace; `oic_get_blueprint`, `oic_blueprint_view`, `oic_get_node`,
-  `oic_get_map_xslt` are cache-only, no workspace. Cross-integration inspection mid-build =
+  LIVE mapper read) need the workspace; `oic_blueprint_view`, `oic_get_node`, `oic_get_map_xslt` and
+  `oic_file_read` are cache-only, no workspace. Cross-integration inspection mid-build =
   `oic_open_integration` each integration (without the lock) and name it on every read.
 
 ## Lock upgrade

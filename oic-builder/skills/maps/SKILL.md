@@ -19,7 +19,7 @@ Applies to ANY written content that carries namespace prefixes: a map's XSLT, an
 condition, a for-each, a throw, a notification, a logger, a stitch, a global variable, an adapter-wizard
 expression field — every prefixed path and every prefixed function call you write.
 1. **A prefix comes ONLY from a FRESH live fetch for the specific activity being written**, made in the
-   workspace you write in. Never from an archive (`oic_get_map_xslt`, `oic_get_iar`, `oic_grep`,
+   workspace you write in. Never from an archive (`oic_get_map_xslt`, `oic_file_read`, `oic_grep`,
    `oic_describe_activity`, any `.xsl`/`expr.properties`), a blueprint read of another node or another
    integration, a sibling activity, a catalog precedent, documentation, or memory — not even when the
    source is the very activity you are copying.
@@ -78,7 +78,8 @@ different maps. Therefore:
    not list is added as an extra source of the save, then re-read the table. Still absent → STOP and
    report; never invent.
 4. NEVER copy prefixes or declarations from another map (a sibling map of the same integration included),
-   another integration, an archive (`oic_get_iar` / Read / grep of any `.xsl`), an export, documentation,
+   another integration, an archive (a read or a search of any `.xsl` — `oic_file_read`, `oic_grep`), an
+   export, documentation,
    or memory. A prefix that "looks the same" in a sibling map binds a different URI here.
 5. Table prefixes are PER-WORKSPACE — a relock renumbers them. Read the table in the workspace you save
    in; re-fetch after any relock; never reuse a table across locks.
@@ -143,9 +144,9 @@ Most maps are auto-created by an invoke wizard. Add one MANUALLY when: a switch/
 map to a shared downstream activity (classic: several routes each building a different payload for the SAME
 invoke after the switch — move the auto-map into one route with `oic_move_node`, `oic_add_map` in the
 others), or Oracle failed to create the default map.
-0. **Find the anchor** with `oic_get_blueprint` — the indented tree shows containment by nesting. To append
+0. **Find the anchor** with `oic_blueprint_view` — the indented tree shows containment by nesting. To append
    as the LAST activity inside a route/scope/foreach, anchor the CONTAINER and append at its end (NOT the
-   last child with BEFORE). Identify a route by its CONTENTS, not by name. Re-run `oic_get_blueprint`
+   last child with BEFORE). Identify a route by its CONTENTS, not by name. Re-run `oic_blueprint_view`
    after to confirm placement.
 1. **Find the target** with `oic_list_map_targets` at that anchor — the feedable targets; match by
    endpoint / connection name and take that entry's application id. NEVER guess it or reuse one from

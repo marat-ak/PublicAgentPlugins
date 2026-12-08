@@ -19,10 +19,10 @@ read (instructions.md §Where loaded data lives).
 
 ## 1. Build the mental model from the BLUEPRINT, not the run
 
-Before touching runtime, understand the integration's DESIGN. `oic_get_blueprint` (cached per conversation,
+Before touching runtime, understand the integration's DESIGN. `oic_blueprint_view` (cached per conversation,
 cheap to re-call) is the bounded structural map: the trigger, every node (list/read, ForEach loops, maps,
 invokes, routers/routes, scopes), and what calls what. Open the integration read-only for this in ONE call —
-`oic_open_integration` without the lock (it also loads the archive and blueprint, so `oic_get_blueprint` /
+`oic_open_integration` without the lock (it also loads the archive and blueprint, so `oic_blueprint_view` /
 `oic_describe_activity` answer from the cache at once). Your model of "what SHOULD happen" is built here;
 the run tells you what DID.
 
@@ -93,8 +93,9 @@ instance's folder (signed in to it or not):
    that needs confirmation is a cost the user has not agreed to: ask with AskUserQuestion before fetching
    — state the run total (beside the schedule's expected runs when given), the call count and time
    estimate, and offer: fetch all / only a status (the per-status counts show what that saves) / a narrower
-   range / counts only. Fetch only on their choice: the fetch writes the full list to a session file; read
-   the file, then feed chosen ids to step 1. A plan that needs no confirmation is fetched directly.
+   range / counts only. Fetch only on their choice: the fetch writes the full list to ONE file of this
+   conversation's tree (the result names its tree path); read it with `oic_file_read` or search it with
+   `oic_grep`, then feed chosen ids to step 1. The user gets that file only through `oic_file_export`. A plan that needs no confirmation is fetched directly.
 1. `oic_runs_load` — the run set is an explicit id list OR a selector over the `oic_list_instances`
    filters (code, time window or range, status, version, project — the integration's search-result
    project, none when it has none: without it only standalone runs are listed; the result says which).
@@ -129,7 +130,7 @@ The tools never default to "all runs" or "the last run"; if the question does no
 
 Every activity node carries a `#identifier` correlation key that maps to a blueprint node. This is the hinge
 of the whole workflow: a runtime finding (an error, a slow node, a loop with the wrong count) is turned into
-a DESIGN node by looking its `#identifier` up in `oic_get_blueprint` / `oic_describe_activity`. Reason about
+a DESIGN node by looking its `#identifier` up in `oic_blueprint_view` / `oic_describe_activity`. Reason about
 the fix on the design node, never on the raw runtime record.
 
 ## 4. Targeted SEARCH — find the interesting node without seeing them all
@@ -161,8 +162,8 @@ base64 string of text is decoded and shown. When the tool asks for the format, g
 payload states or ask the user; binary / too-large content = offer it as a file (`oic_extract` below). SHOW
 is the whole request: after `oic_preview` do NOT read, grep or summarize what you showed unless the user
 asks a question ABOUT it — a closing offer may propose it ("Check the order status in the response?").
-When a read IS asked, make ONE targeted call (the payload view, or `oic_grep` with the exact pattern), not
-regex iterations.
+When a read IS asked, make ONE targeted call (the payload view, `oic_file_read` on the payload's file, or
+`oic_grep` with the exact pattern), not regex iterations.
 
 **Payload attribution comes before payload reasoning.** An invoke logs up to FOUR bodies, not two: OIC's
 inner prepared payload (almost always XML — Oracle's canonical form) AND the wire payload the adapter
@@ -186,7 +187,7 @@ Present it with `ui_present_file` (instructions, Files for the USER); report fro
 back wire→native and what was skipped. A pending answer = budget hit, no file: call again. Never hand over
 a server path, and never build the file list yourself.
 
-**A file INSIDE a payload → `oic_extract`, then `oic_get_extract` only for a file id.** When a payload
+**A file INSIDE a payload → `oic_extract`, then `oic_file_export` only for a file id.** When a payload
 carries a document / attachment / image (typically one base64 field) or the user wants a payload or one
 branch of a message AS A FILE ("save as a file", "download", "preview the file"), read the payload first
 (the payload view), then cut it out with `oic_extract` — extract only, it returns metadata. Your
@@ -195,9 +196,10 @@ decisions, from what the payload shows: the ONE value or branch to select; wheth
 from the payload's own file-name field, or ASK the user, never made up; the media type when the payload
 states it (else the tool derives it or asks for it). An external body is downloaded for that node only.
 Across runs: ONE call over the run set, each run's file name taken from a path into its payload; the
-result lists what was extracted and what was skipped, with reasons. Extracted files are searchable with
-`oic_grep`. Call `oic_get_extract` ONLY when a file id is needed — the user wants to see or download the
-file — then present it with `ui_present_file` (mode from the request — instructions, Files for the USER).
+result lists what was extracted and what was skipped, with reasons. Extracted files are files of the tree:
+read one with `oic_file_read`, search them with `oic_grep`. Call `oic_file_export` ONLY when a file id is
+needed — the user wants to see or download the file — then present it with `ui_present_file` (mode from the
+request — instructions, Files for the USER).
 Never decode, quote or regex-strip base64 by hand.
 
 ## 7. From finding to FIX

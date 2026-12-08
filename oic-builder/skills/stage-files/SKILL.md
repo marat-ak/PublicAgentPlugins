@@ -47,7 +47,7 @@ is wrong:
    type → **zero cascade**.
 
 ## MANDATORY result check (known silent failure)
-After create/edit + save, read the node (`oic_get_node`, or `oic_get_blueprint`) and assert:
+After create/edit + save, read the node (`oic_get_node`, or `oic_blueprint_view`) and assert:
 1. the node is a STAGEFILE (`sf*`) and `operationName` equals what you requested — the CAF `ui/event`
    firing field MUST be `processed:false` (`processed:true` makes the server silently IGNORE the change →
    e.g. a Write silently becomes Read). The generic driver builds orderOfEvents this way by construction;

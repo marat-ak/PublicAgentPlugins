@@ -7,7 +7,7 @@ description: Use before claiming ANY build result is verified — the levels-of-
 
 ## Levels of evidence (weakest → strongest)
 1. Tool returned 200/id — means almost nothing alone.
-2. Node visible in `oic_get_blueprint` tree with expected attributes (operationName, position).
+2. Node visible in the `oic_blueprint_view` tree with expected attributes (operationName, position).
 3. Fresh `oic_verify` after commit: no NEW problems attributable to your ids.
 4. Refetch equality: `oic_get_map_xslt` shows your content survived; `oic_get_node` matches expectations (both cache reads, no workspace).
 5. .iar export inspection: map `req_*_stateinfo.xml` ErrorsCount=0 AND WarningsCount=0; stagefile

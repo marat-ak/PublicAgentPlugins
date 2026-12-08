@@ -15,7 +15,7 @@ conditional emission. You author the XSLT.
    wsdl/schema from the .iar (the source-material skill) or the live tree (the jetmapper
    `fetchTreeNodeChildren` target read via `oic_raw_api`). For stagefile writes the structure = the schema
    SAMPLE that created the stagefile.
-2. **Discover the SOURCE shapes** — which upstream payloads/variables carry the data: `oic_get_blueprint`
+2. **Discover the SOURCE shapes** — which upstream payloads/variables carry the data: `oic_blueprint_view`
    (what exists upstream), payload structures from their schema samples/wsdls. Variables are simple strings
    unless typed.
 3. **Find a precedent** — `oic_catalog_examples` for TRANSFORMER nodes (narrowed by connection, adapter or

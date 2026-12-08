@@ -310,5 +310,6 @@ export (unexpected entries, oversize, bad JSON) is refused WHOLE — report the 
 **Hand off**: per imported connection, the secrets to enter (OIC never returns a secret, so exported
 connections arrive without theirs — §Credentials, one connection at a time), the certificate / keystore
 uploads (the OIC console), and the missing required values. An imported connection is not tested until then. For one connection that list is in the status; for a bulk
-run it is in the results file (present it with `ui_present_file`; read it via its path or `oic_grep`), or,
+run it is in the results file (present it with `ui_present_file`; read it yourself with `oic_file_read`
+at the stored tree path the result names, or search it with `oic_grep`), or,
 without one, give the counts and offer the file.

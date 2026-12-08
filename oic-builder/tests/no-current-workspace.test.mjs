@@ -21,6 +21,10 @@ const BANNED = [
   /X-Session-/,
   /UNKNOWN[^\n]*UNLOCK/i,
   /oic_add_stagefile|oic_add_invoke_|oic_change_stagefile_schema|oic_search_integrations/,   // tools that no longer exist
+  // MCP file contract (2026-12-07): the upload-to-read tools are gone — a server-held file is read with
+  // oic_file_read, searched with oic_grep, given to the user with oic_file_export (+ ui_present_file)
+  /oic_get_iar\b|oic_get_blueprint\b|oic_get_flowactivity\b|oic_get_external_payload\b|oic_get_extract\b/,
+  /Read\s*\/\s*Grep (them|it|the file)|Grep\s*\/\s*Read the file/i,   // no native Read/Grep of a server-held file
 ];
 test('no implicit-context wording, no purge hook, no dead tool names in the plugin', () => {
   const hits = [];

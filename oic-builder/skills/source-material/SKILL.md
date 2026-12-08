@@ -23,7 +23,8 @@ workspace + blueprint; `oic_load_iar` is the archive-only partial load (no file,
 unzip). Every reader below then works cache-only over it, naming the same integration — the instance
 names the folder, whatever is signed in now. Re-download after an edit with `oic_reload_iar`.
 
-Zip layout INSIDE the archive (what the readers parse — for orientation, not for you to open):
+Zip layout INSIDE the archive (what the readers parse; every file of it is also a file of this
+conversation's tree — read one with `oic_file_read`, never by unzipping anything):
 
 | Artifact | Where | What you get |
 |---|---|---|
@@ -41,7 +42,13 @@ Note: `.properties` files here are JSON (load with utf-8-sig) or `Key : value` l
 - `oic_iar_samples` — the verbatim REST samples the user uploaded (THE definitive source for editing a
   REST payload, the adapter-wizard skill § SAMPLE FIDELITY LAW) + the stage files' nxsd samples.
 - `oic_iar_schema` — per endpoint, the ordered payload element list (payload `xsd:` elements;
-  adapter-envelope `xs:` excluded).
+  adapter-envelope `xs:` excluded). An EMPTY list is not "no fields": the tool reads only the endpoint's
+  own request file and resolves no imported schema (a SOAP endpoint declares its types in imported
+  `.xsd` files) — the result names such endpoints and their file; find the fields as it says.
+- ONE FILE of the archive — a `.jca`, a `.wsdl` / `.xsd`, an `expr.properties`, a map's `.xsl` — is read
+  with `oic_file_read` at its tree path, in pages: most `.xsd` / `.wsdl` / `.json` files of an archive
+  are ONE long line. Which file holds a name, and the path of a file: `oic_grep` (it also lists the
+  archive's files) — `oic_grep` finds, `oic_file_read` reads.
 - `oic_iar_schema_diff` — per endpoint, what was added / removed / retyped between the schema loaded NOW
   and the one captured at the PREVIOUS load — the fidelity proof. Sequence: `oic_load_iar` (baseline) →
   edit the integration → `oic_reload_iar` (stashes the baseline) → `oic_iar_schema_diff`.
@@ -51,8 +58,8 @@ script is needed.)
 
 ## Live blueprint of the source — read-only workspace
 `oic_open_integration` without the lock (= archive + read-only workspace + blueprint in one call — the
-singles `oic_open_workspace` + `oic_load_blueprint` only for a partial load), then `oic_get_blueprint` /
-`oic_get_node` / `oic_blueprint_view`.
+singles `oic_open_workspace` + `oic_load_blueprint` only for a partial load), then `oic_blueprint_view` /
+`oic_get_node` (the raw blueprint JSON is a file of the tree: `oic_file_read`, `oic_grep`).
 Gives: node tree + ids, route `expressionXpath` (conditions), assignment expressions+namespaces, foreach
 xpaths, notification fields, invoke connection ids. Blueprint node reads are the write-shape reference.
 Copying any of it: namespace URIs carry over, prefixes never do (the maps skill, PREFIX SOURCE LAW).

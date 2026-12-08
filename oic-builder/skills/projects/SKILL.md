@@ -152,6 +152,22 @@ flow:
   like any other live integration. Unverified = NOT done: confirm with `oic_list_integrations` (its scope,
   searching the code) before any next step. Activation stays a separate agreement (§Activate).
 
+### Copy an integration from one instance to another — the same tool, another source
+`oic_import_integration` also takes, in place of an uploaded archive, an integration this conversation
+LOADED from another instance — the copy of a STANDALONE integration between two instances:
+- **Order.** Signed in to the SOURCE instance: `oic_load_iar` the integration (the download keeps its
+  archive file in that instance's folder). Then sign in to the TARGET instance and import it, naming the
+  source instance, code and version. Nothing is downloaded by the import; a source that is not loaded
+  comes back as not loaded — load it first, on the source's sign-in.
+- **Everything above holds**: only on the user's request, the target instance (and project, if any) is
+  the user's choice, an existing version is confirmed by the TOOL, an activated one is refused, the
+  result is checked the same way — and the copy arrives CONFIGURED with its connections to set up in the
+  target.
+- **A PROJECT integration cannot be the source yet** — the tool answers that it is not supported and
+  changes nothing: tell the user so, do not look for another way.
+- **The archive itself for the user** (to keep it, to import it by hand): `oic_file_export` on the
+  archive file the load kept, then `ui_present_file`.
+
 ## Activate an integration — `oic_activate_integration`
 The designer's Activate, on one version — a live MUTATION of the tenant (it starts serving traffic or runs).
 - **Only on the user's explicit go.** Activating is never a side effect of another task (clone, create,
