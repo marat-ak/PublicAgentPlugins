@@ -5,8 +5,8 @@ description: Use when a defect's cause is understood and you are choosing WHERE 
 
 # Choosing WHERE a fix goes
 
-Diagnosis (**run-analysis**) tells you WHAT went wrong. Choosing WHERE to change the flow is a
-separate, governed decision — made at the run-analysis finding→fix handoff, and equally when a defect
+Diagnosis (the **runs** skill) tells you WHAT went wrong. Choosing WHERE to change the flow is a
+separate, governed decision — made at the runs skill's finding→fix handoff, and equally when a defect
 is found by reading the design or reported by the user.
 
 **THE LAW — NON-NEGOTIABLE: a fix location is DERIVED from the flow's design — its chain of
@@ -43,11 +43,11 @@ A failure observed at step X has two readings; decide which before touching anyt
 
 ## Procedure — run BEFORE proposing any fix
 
-1. Pin the defect to a design node (**run-analysis** §3). Record it as the DETECTION point — not yet
+1. Pin the defect to a design node (the **runs** skill §3). Record it as the DETECTION point — not yet
    the fix point.
 2. Trace the bad value/state/behaviour to its producer: walk the blueprint upstream — which step or
    artifact computed, mapped, fetched, configured, or defaulted it? One targeted payload per open
-   question (run-analysis §6) to confirm at which hop it went wrong — never bulk.
+   question (runs skill §6) to confirm at which hop it went wrong — never bulk.
 3. For every step between producer and detection point, state its PURPOSE: what does it exist to
    guarantee to the steps after it? A step whose job is to establish the very property that arrived
    broken is your prime suspect. If you cannot tell what a step is for after reading its design
@@ -94,7 +94,7 @@ already assigned them the job you are about to relocate.
   owner as YOUR recommendation, name its cost, and offer the relocation as an explicit user-owned
   design change — never an equal-weight menu, never a silent side effect of a bug fix.
 - Two plausible owners the evidence doesn't separate: name the one payload or node read that would
-  decide it (run-analysis ladder), or ask.
+  decide it (the runs skill's ladder), or ask.
 
 ## Proposing the fix — report shape
 

@@ -25,6 +25,7 @@ const BANNED = [
   // oic_file_read, searched with oic_grep, given to the user with oic_file_export (+ ui_present_file)
   /oic_get_iar\b|oic_get_blueprint\b|oic_get_flowactivity\b|oic_get_external_payload\b|oic_get_extract\b/,
   /Read\s*\/\s*Grep (them|it|the file)|Grep\s*\/\s*Read the file/i,   // no native Read/Grep of a server-held file
+  /run-analysis/,            // the skill is `runs` (running, debugging live and analyzing runs): nothing under the old name
 ];
 test('no implicit-context wording, no purge hook, no dead tool names in the plugin', () => {
   const hits = [];

@@ -1,9 +1,53 @@
 ---
-name: run-analysis
-description: Use when analyzing or debugging WHY an integration RUN behaved as it did — why it failed / where it errored / why a ForEach looped N times / which node was slow / what a node emitted — or the same question over MANY runs (the last N executions, which run did X, how a value differed across runs). Blueprint-first, then a bounded OVERVIEW, then targeted search/drill/payload; multi-run questions use the batch tools (oic_runs_load / oic_runs_search / oic_runs_extract), never a loop of single-run calls. NEVER dump the full runtime stream into reasoning.
+name: runs
+description: Use when the user wants to RUN, TEST or DEBUG an integration, or to ANALYZE its runs. DEBUG = a LIVE run — the user runs a REST-triggered or scheduled integration, standalone or in a project, in the run panel (oic_run_panel — "debug it", "run it", "test it", "try this integration", "send a request to it", "submit now", "run the schedule once") and that run is then analysed; "debug X" with no run named = suggest the run panel, never its past runs on your own. ANALYZE = a run that already happened — why it failed / where it errored / why a ForEach looped N times / which node was slow / what a node emitted — or the same question over MANY runs (the last N executions, which run did X, how a value differed across runs). Blueprint-first, then a bounded OVERVIEW, then targeted search/drill/payload; multi-run questions use the batch tools (oic_runs_load / oic_runs_search / oic_runs_extract), never a loop of single-run calls. NEVER dump the full runtime stream into reasoning.
 ---
 
-# Analyzing / debugging an integration run
+# Running and debugging an integration, analyzing its runs
+
+## Debug ≠ analyze — which run
+
+- **DEBUG = a LIVE run.** The user runs the integration in the run panel NOW, then you analyse THAT run. The
+  past cannot be debugged.
+- **ANALYZE = a run that already HAPPENED** — one the user names, or runs found with the run list.
+- **"Debug <integration>" with no run named → SUGGEST the run panel; never go to its past runs on your own.**
+  ASK (AskUserQuestion): **Open the run panel** (recommended — the user runs it now, you analyse that run) or
+  **Analyze past runs** — and wait. Run panel → §The run panel; once the user has run it, the run's id from
+  the panel, then §1 on. Past runs → §2.
+- **A run is named, or the words are about the past** ("analyze", "why did it fail yesterday", "the last N
+  runs", an instance id) → past-run analysis, no ask.
+- **The run panel cannot be used** (the tool refuses, or it is not among your tools) → say why, from the
+  refusal's reason, and offer past-run analysis. Never another way of running it.
+
+## The run panel — run, test or debug live (`oic_run_panel`)
+For a REST-triggered or a scheduled integration, standalone or inside a project alike. The user runs it, never
+you: `oic_run_panel` opens the integration's run form in the user's side panel, where the USER fills the
+request and presses Run. A scheduled integration gets its Submit now form instead (its schedule parameters);
+it is submitted as the signed-in user — no other user can be chosen.
+- **Never call the integration yourself** — not through `oic_raw_api`, not any other way, not "to check it".
+- **Never report a run result you were not shown.** The request, the answer and the run's status stay in the
+  panel. Tell the user in one line that the run form was requested for that integration and version — for a
+  debug, also that you analyse the run once they have run it; never say it ran, finished or failed.
+- **Which version:** the ACTIVATED one. The user named only the code → find its activated version with
+  `oic_list_integrations` (status filter); more than one activated (different majors) → ASK. The scope follows
+  the pinned scope choice (instructions.md §Integration scope).
+- **On a refusal say why**, from its reason: not activated (activating is a separate agreement — the activation
+  skill §Activate), not REST-triggered (SOAP- or event-triggered integrations have no run form — standalone or
+  inside a project makes no difference), no usable endpoint URL, no usable Submit now address or schedule
+  parameters (scheduled), no usable design host. Then offer past-run analysis.
+- **Do not reopen it unasked:** opening it for another integration replaces the panel, and a run the user is
+  waiting for is lost.
+- **The run the user made there → ask the panel first.** When the user points at the run they ran in the
+  panel ("this run", "the instance", "analyse it", "why did it fail"), and after every debug run, the FIRST
+  call is the run form's page tool `get_instance_id` (app `api-run`, called through `ui_app_tool`; the turn's
+  open-panel block lists it) — it returns that run's instanceId. Then §1 on with that id. Never search or
+  list runs to guess which one the user means. No run in the panel yet, the panel not open, or a refusal →
+  say so and ask the user for the run (or offer to list recent runs) — never guess. The id is the only thing
+  read from the panel: never report a run answer or status you were not shown.
+- The tool exists only where the chat can show the panel. When it is not among your tools, say the run form is
+  not available here and offer past-run analysis — never substitute another way of running it.
+
+## Analyzing a run — two disciplines
 
 The runtime activity stream of a real run is HUGE (deep trees, per-iteration nodes, payloads). Reasoning
 about behaviour by pulling that whole stream in is the mistake this skill exists to prevent. Two disciplines
@@ -48,15 +92,8 @@ path): say so and take the callee from the design or ask — never guess it.
 
 ## 2. Get the instanceId, then the OVERVIEW — never the full tree
 
-**The run the user made in the run form panel → ask the panel first.** When the user points at the run they
-ran in the panel ("this run", "the instance", "analyse it", "why did it fail"), the FIRST call is the run
-form's page tool `get_instance_id` (app `api-run`, called through `ui_app_tool`; the turn's open-panel block
-lists it) — it returns that run's instanceId. Then the steps below with that id. Never search or list runs
-to guess which one the user means. No run in the panel yet, the panel not open, or a refusal → say so and ask
-the user for the run (or offer to list recent runs) — never guess. The id is the only thing read from the
-panel: never report a run answer or status you were not shown.
-
-Otherwise a run is addressed by its `instanceId` (from `oic_list_instances`). Then:
+A run is addressed by its `instanceId`: the run the user made in the run panel → from the panel (§The run
+panel), a run that already happened → the id the user names or `oic_list_instances`. Then:
 
 The `oic_activity_flow` overview returns a TINY summary — did it fail and WHERE, the hoisted error root
 cause, node/error counts, and a shallow skeleton (top-level nodes + collapsed subtree counts). It is
