@@ -1,6 +1,6 @@
 ---
 name: discovery
-description: Use for capability questions about the tenant across three shapes (catalog first: oic_catalog_search, counts/lists/reports via oic_catalog_sql) — FIND ("which integrations read email / talk to service Y / use adapter X?"), IMPACT ("what breaks if this connection changes?"), DIRECTION ("do we read or write system Z?"), plus the exhaustive inventory ("every system we talk to"). Search connections with the ONE call (oic_find_connections), expand to the integrations using each hit, blueprint only to confirm a shortlist. Also: CREATING or UPDATING a connection (search first, describe the adapter, ask; without secrets; either can start from a copy of another connection — standalone to project and back), TESTING a connection as it is saved (oic_test_connection), REFRESHING the metadata of a standalone connection (oic_refresh_connection_metadata), its CREDENTIALS (password, client secret, API key: the user types them in the credentials page, oic_connection_panel — never in the chat), and EXPORTING / IMPORTING connections by file between scopes or instances (oic_export_connections / oic_import_connections).
+description: Use for capability questions about the tenant across three shapes (catalog first: oic_catalog_search, counts/lists/reports via oic_catalog_sql) — FIND ("which integrations read email / talk to service Y / use adapter X?"), IMPACT ("what breaks if this connection changes?"), DIRECTION ("do we read or write system Z?"), plus the exhaustive inventory ("every system we talk to"). Search connections with the ONE call (oic_find_connections), expand to the integrations using each hit, blueprint only to confirm a shortlist. Also: CREATING or UPDATING a connection (search first, describe the adapter, ask; without secrets; either can start from a copy of another connection — standalone to project and back), TESTING a connection as it is saved (oic_test_connection), REFRESHING the metadata of a connection, standalone or in a project (oic_refresh_connection_metadata), its CREDENTIALS (password, client secret, API key: the user types them in the credentials page, oic_connection_panel — never in the chat), and EXPORTING / IMPORTING connections by file between scopes or instances (oic_export_connections / oic_import_connections).
 ---
 
 # Finding integrations, systems, and impact by connection
@@ -222,9 +222,9 @@ user nothing: no confirmation is needed.
 
 - **When:** the user asked for a metadata refresh or agreed to it, one connection per call. Every call
   refreshes — it is not a status read: never call it again to see whether a refresh has finished.
-- **Standalone connections only.** OIC has no such call for a connection inside a project: the tool takes
-  no project and refuses one. For a project connection say so — never refresh the standalone connection of
-  the same id in its place, and do not try another way.
+- **Standalone or inside a project.** A connection inside a project is refreshed with its project named, a
+  standalone one with none. The same id can exist in both: never refresh the standalone connection in place
+  of the project one, or the reverse. Scope unknown — find it first (`oic_find_connections`) or ask.
 - **Report what the result says, nothing more:**
   - *requested* — OIC accepted the refresh. Its answer says nothing else and OIC may still be loading: give
     the metadata values the result shows before and after the call as they are, and call the refresh
