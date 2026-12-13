@@ -6,7 +6,8 @@ description: Use when creating, editing, or debugging Stage File nodes — opera
 # Stage File nodes
 
 ## Create / edit — via the GENERIC WIZARD (the adapter-wizard skill)
-All stagefile creation and schema editing goes through `oic_wizard_*` on `STAGE_FILE_CONNECTION`.
+All stagefile creation and schema editing goes through `oic_wizard_*`: a NEW Stage File names
+`STAGE_FILE_CONNECTION`; an edit in place names no connection.
 Facts that apply regardless of tool:
 
 **Catalog example first.** `oic_catalog_examples` for STAGEFILE nodes (by operation, or by a signature
@@ -86,8 +87,8 @@ the `.jca`. They live in TWO places only: the `.iar`'s `*expr.properties` (`WRIT
 session. ⚠ Do not grep the .iar for the field name ("FileReferenceName") — the value files are named by
 ROLE; a name-grep finds nothing and falsely suggests the binding is unrecoverable.
 
-- **The path**: a schema change in place = resume the wizard on the stage file (edit in place, on
-  `STAGE_FILE_CONNECTION`) and change only the schema. Read the CURRENT sample from the page's own file
+- **The path**: a schema change in place = resume the wizard on the stage file (edit in place — no
+  connection is named) and change only the schema. Read the CURRENT sample from the page's own file
   field `value` (base64 — no .iar needed), splice, upload. Bindings (Filename/Append/FileRef) survive by
   construction; walk it per the adapter-wizard skill.
 

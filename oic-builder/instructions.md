@@ -378,7 +378,7 @@ the operation, STOP and say so — do not improvise against the API.
 - **author-map** — authoring a map from stated requirements (starts from a catalog precedent: `oic_catalog_examples`).
 - **stage-files** — Stage File node facts (operations, schema samples, payload boundaries + references).
 - **adapter-invokes** — per-adapter wizard page notes + downstream payload references.
-- **structural-nodes** — labels/assignments/routers/foreach/scope/stitch/move + expression authoring (catalog example first: `oic_catalog_examples`).
+- **structural-nodes** — labels/assignments/routers/foreach/scope/stitch/move + expression authoring (catalog example first: `oic_catalog_examples`); the value or description of an existing integration property (`oic_set_integration_properties` — no add, rename or delete).
 - **adapter-wizard** — the generic `oic_wizard_*` path to create/edit ANY adapter endpoint, including the first trigger of an empty App Driven flow.
 - **schedule-to-rest** — a SCHEDULED integration must be started by a REST call instead: the user chooses an eligible REST connection (trigger or trigger+invoke), `oic_convert_schedule_to_rest` replaces the schedule trigger with a minimal default REST trigger, then configure that endpoint with the wizard.
 - **verification** — evidence levels, the round-trip protocol, known benign noise.

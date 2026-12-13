@@ -51,8 +51,8 @@ Then `oic_commit` — the replace is a logical chunk of its own.
 The defaults are a placeholder. Configure the endpoint the user actually needs with the adapter-wizard
 skill (invoke it) — EDIT IN PLACE on the new trigger, never delete and recreate it:
 
-1. `oic_wizard_create` on the new trigger node (a `receives` node), on the chosen connection — resumes the
-   endpoint pre-filled.
+1. `oic_wizard_create` on the new trigger node (a `receives` node) — an edit in place, so no connection is
+   named: the trigger keeps the chosen one. It resumes the endpoint pre-filled.
 2. Resource page: the resource path and the verb are hasEvent fields → `oic_wizard_event`, re-read,
    then tick what the endpoint needs (query parameters, request payload, response payload, headers) →
    `oic_wizard_next`.

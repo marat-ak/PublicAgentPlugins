@@ -1,6 +1,6 @@
 ---
 name: structural-nodes
-description: Use when adding or editing structural blueprint nodes — labels, assignments, routers+routes, foreach, scope/TRY, catchall, stop, note, throw, notification, publisher, STITCH, and node MOVE — plus expression authoring (XPath 1.0 core, fn: prefix for 2.0) and placement gotchas.
+description: Use when adding or editing structural blueprint nodes — labels, assignments, routers+routes, foreach, scope/TRY, catchall, stop, note, throw, notification, publisher, STITCH, and node MOVE — plus expression authoring (XPath 1.0 core, fn: prefix for 2.0) and placement gotchas; also when changing the value or description of an integration property (oic_set_integration_properties).
 ---
 
 # Structural nodes
@@ -80,6 +80,16 @@ The designer's GENERIC move: several nodes move together, their relative order k
 - Prefer `oic_move_node` over a per-type move through the escape hatch: the per-type endpoint takes a
   different body shape (mismatching gives ICS-11115); the generic one is uniform across types +
   multi-select.
+
+## Integration properties — `oic_set_integration_properties`
+Integration properties are not nodes: they are the integration's own named values (the designer's
+Integration properties tab), changed in the workspace draft like every other edit.
+- The tool changes the value and/or the description of properties that EXIST. Adding, renaming or
+  deleting a property is not supported — tell the user.
+- A value is an expression: a string inside double quotes, the empty string as two double quotes (this is
+  how a value is cleared), or a number as bare digits. Any other form is refused.
+- Name only the properties to change; the others stay as they are.
+- Then `oic_commit` and `oic_verify`, as after every edit.
 
 ## Placement gotchas
 - Build strictly in flow order — a later node cannot be anchored to a not-yet-existing predecessor.
