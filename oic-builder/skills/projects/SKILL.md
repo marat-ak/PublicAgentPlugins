@@ -1,6 +1,6 @@
 ---
 name: projects
-description: Use when working with OIC PROJECTS, the grouping — listing projects ("which projects are there", "what is in project X", "which project holds Y"), the integrations and lookups of a project or of the standalone scope, copying existing integrations INTO a project (oic_copy_integrations_to_project — by reference, same code/version — "add it to the project", "copy these into project X"), and a project's own connections (pointer to the connection copy/import tools).
+description: Use when working with OIC PROJECTS, the grouping — listing projects ("which projects are there", "what is in project X", "which project holds Y"), the integrations and lookups of a project or of the standalone scope, copying existing integrations INTO a project (oic_copy_integrations_to_project — by reference, same code/version — "add it to the project", "copy these into project X"), DEPLOYMENTS — ONE archive (.car) for several integrations of a project: creating a new deployment that holds them (oic_create_deployment), changing the integrations of an existing deployment (oic_update_deployment) and exporting a deployment as one file for the user (oic_export_deployment) — "create a deployment with all the active integrations of project X", "one deployment file with these integrations", "add this integration to the deployment", "export the project", "give me a single .car to deploy", and a project's own connections (pointer to the connection copy/import tools).
 ---
 
 # Projects (grouping integrations under an OIC project)
@@ -51,6 +51,48 @@ The designer's "Add to project" = `POST /projects/{projectId}/integrations/copy`
   credentials (its properties may be empty too).
 - **After a copy:** list the project's connections (`oic_find_connections` in that project's scope), tell
   the user which ones need configuring, and do not activate before they are configured and tested.
+
+## Deployments: ONE archive for several integrations — `oic_create_deployment`, `oic_update_deployment`, `oic_export_deployment`
+A deployment is a named set of integration versions of ONE project, and it is what a project is exported
+by: there is no export of a whole project — ONE `.car` holding several integrations IS the export of a
+deployment that holds them.
+- **"One deployment file with all / these integrations"** (to deploy elsewhere, to hand over, to keep) =
+  create the deployment, export it, present the file: `oic_create_deployment` → `oic_export_deployment` →
+  `ui_present_file`. A single file for several integrations is always possible this way — never say it is
+  not, and never hand over one archive per integration in its place (`oic_load_iar` takes ONE integration:
+  it is for reading, comparing and copying that one, not for a release file).
+- **A deployment that already exists** (the user made it in the designer, or an earlier turn did) is
+  exported as it is — no new one is created for it.
+- **Only on the user's request.** The create is a MUTATION (a new deployment in that project) and so is
+  the update; the export changes nothing on the tenant. The create and the export do not ask the user
+  themselves; the update does (below).
+- **A new deployment's name, identifier and integrations are the user's.** Whatever the request leaves
+  open → ASK (AskUserQuestion); never invent a name or an identifier. For "all the active ones" list the
+  project with OIC's own status filter (`oic_list_integrations`) and put in exactly those versions — say
+  which ones.
+- **Integrations of that project only**, each by its exact code and version: the create and the update
+  check every one against the project's own list before they write, and refuse the whole call when one is
+  not there.
+- **The create makes NEW deployments only** — an identifier that is taken is refused. No tool deletes a
+  deployment — say so.
+- **Changing the integrations of an EXISTING deployment** ("add X to deployment D", "take Y out of it",
+  "make D hold these") = `oic_update_deployment` with the FULL list the deployment should hold afterwards —
+  never only the ones to add. What a deployment holds NOW is not readable from it: when you do not know
+  it, export the deployment first and take the integrations found in its archive. It keeps its name (no
+  rename). The tool itself asks the user to confirm before it writes — never pre-ask that question, never
+  repeat it; a decline = nothing changed. One thing to tell the user BEFORE calling, when they say the
+  deployment also holds agents, robots, processes, decisions or B2B trading partners: the update sends
+  those as empty lists, and what that does to them is not known.
+- **Results.** Created / accepted = Oracle accepted the deployment with the list that was sent — sent and
+  accepted, not verified (Oracle never lists a deployment's integrations back); after an update, never
+  say the list was replaced — whether an integration left out of the list is gone is not known from
+  Oracle's answer. The EXPORT is the read-back: it lists the integrations found in the archive — after a
+  create or an update, compare them with what was meant to be in it and tell the user any difference. A
+  create or an update that Oracle refuses changed nothing: report Oracle's answer as it is and do not try
+  another way.
+- **The file** never comes to you — the export answers with its file id and name, and the user sees it
+  only when you present it. Putting an archive INTO an instance is a separate step with its own rules (the
+  import-integration skill).
 
 ## Connections in a project
 To give a project its own copy of a connection, create it in the project starting from the standalone one

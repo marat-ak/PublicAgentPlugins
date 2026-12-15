@@ -88,6 +88,7 @@ test('the run panel lives in the runs skill only; debug = a live run, analyze = 
 const SECTION_HOME = {
   '## Discover': 'projects',
   '## Copy existing integrations INTO a project — `oic_copy_integrations_to_project`': 'projects',
+  '## Deployments: ONE archive for several integrations — `oic_create_deployment`, `oic_update_deployment`, `oic_export_deployment`': 'projects',
   '## Connections in a project': 'projects',
   '## Related (Oracle REST, not yet wrapped as tools)': 'projects',
   '## Clone an integration — `oic_clone_integration`': 'new-integration',
@@ -116,12 +117,12 @@ test('layout: a skill folder per index line and back; every section in exactly o
   for (const [heading, home] of Object.entries(SECTION_HOME)) {
     assert.deepEqual(dirs.filter((d) => skill[d].split('\n').includes(heading)), [home], heading);
   }
-  // projects = the grouping: its sections are these four, and no tool of an integration's own life is taught there
+  // projects = the grouping: its sections are these five (a deployment is a project's own object), and no tool of an integration's own life is taught there
   assert.deepEqual(skill.projects.split('\n').filter((l) => /^#{2,} /.test(l)), Object.keys(SECTION_HOME).filter((h) => SECTION_HOME[h] === 'projects'));
   assert.doesNotMatch(skill.projects, /oic_create_integration|oic_create_event_type|oic_subscribe_event|oic_import_integration|oic_activate_integration|oic_set_tracing_level|oic_deactivate_integration|oic_replace_connection|oic_pause_schedule|oic_stop_schedule|oic_run_panel/);
   assert.doesNotMatch(ins.split('\n').find((l) => l.startsWith('- **projects** — ')), /CLONING|CREATING|EVENTS|importing|ACTIVATING|DEACTIVATING|REPLACING|PAUSING/);
   // a tool of a moved section is named in the headings of one skill only
-  for (const tool of ['oic_clone_integration', 'oic_create_integration', 'oic_create_event_type', 'oic_import_integration', 'oic_activate_integration', 'oic_deactivate_integration', 'oic_replace_connection', 'oic_pause_schedule', 'oic_run_panel', 'oic_copy_integrations_to_project']) {
+  for (const tool of ['oic_clone_integration', 'oic_create_integration', 'oic_create_event_type', 'oic_import_integration', 'oic_activate_integration', 'oic_deactivate_integration', 'oic_replace_connection', 'oic_pause_schedule', 'oic_run_panel', 'oic_copy_integrations_to_project', 'oic_create_deployment', 'oic_update_deployment', 'oic_export_deployment']) {
     assert.equal(dirs.filter((d) => skill[d].split('\n').some((l) => /^#{1,3} /.test(l) && l.includes(`\`${tool}\``))).length, 1, tool);
   }
   // no text names a skill that does not exist ("<name> skill", "see **<name>**")
