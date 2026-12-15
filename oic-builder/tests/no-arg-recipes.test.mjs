@@ -40,13 +40,16 @@ test('instructions carry the by-reference rule; no skill teaches a text-only fil
   assert.deepEqual(hits, []);
 });
 
-// A project deployment archive (.car) is sent without reading its target (2026-12-08): the import-integration skill
-// teaches that, and none of the states that came from reading the target.
-test('import-integration skill, a .car: the target is not read, add or replace is the user\'s, the tool asks, the result is only what was sent', () => {
+// A project deployment archive (.car) is sent without reading its target (2026-12-08), by Oracle's PROJECT import
+// — as its own project, never into a named project or as standalone integrations (2026-12-15): the
+// import-integration skill teaches that, and none of the states that came from reading the target.
+test('import-integration skill, a .car: imported as its own project, the target is not read, the tool asks, the result is only what was sent and Oracle\'s answer', () => {
   const t = readFileSync(join(root, 'skills/import-integration/SKILL.md'), 'utf8');
   const car = t.slice(t.indexOf('### A project deployment archive'), t.indexOf('### Copy an integration'));
-  for (const re of [/The target is not read/, /Add or replace is the user's choice/, /otherwise ASK \(AskUserQuestion\)/, /The TOOL asks the user to approve the import — always/, /nothing about the target/]) assert.match(car, re);
-  assert.doesNotMatch(car, /Refused without a question|partly new and partly there|whether each is new on the target|found on the target afterwards|marks as found/);
+  for (const re of [/It is imported as a PROJECT — its own/, /never imported as standalone integrations\s+and never into a project the user names/, /The target is not read/, /The TOOL asks the user to approve the import — always/, /nothing read from the target/,
+    /Accepted but not finished/, /do not send the archive again/]) assert.match(car, re);
+  assert.doesNotMatch(car, /Refused without a question|partly new and partly there|whether each is new on the target|found on the target afterwards|marks as found|[Aa]dd or replace|as an add|as a replace/);
+  assert.doesNotMatch(readFileSync(join(root, 'instructions.md'), 'utf8'), /add or replace is the user's choice/);
 });
 
 // DEBUG = a live run in the run panel, ANALYZE = a run that happened: both are the runs skill, the run
