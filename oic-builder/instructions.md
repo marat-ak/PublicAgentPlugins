@@ -281,7 +281,13 @@ nodes you were not asked to touch.
   `oic_compare_integrations` (two uploads diff without any load step), `oic_load_iar`,
   `oic_import_integration` — and each reports the archive's file name + the code/version read from the
   archive. The cache-only readers (`oic_iar_samples` / `oic_iar_schema`, `oic_grep`) take that NAME, and
-  `oic_file_read` reads one of its files at `upload/<file name>/<zip path>`. To make an upload a live
+  `oic_file_read` reads one of its files at `upload/<file name>/<zip path>`. **What an archive file
+  holds** ("what is inside this file", before loading, importing or handing it over) = `oic_inspect_archive`
+  with its file id — the user's upload, or the file an export of this conversation produced: the list of
+  its integrations, connections, lookups, event types and the deployment it is the archive of, each with
+  its path inside the archive; nothing is loaded and nobody is asked. An archive that holds SEVERAL
+  integrations is loaded one integration at a time — `oic_load_iar` with the file id and that
+  integration's code (the next code takes the first one's place); never guess which one. To make an upload a live
   integration, `oic_import_integration` (a mutation, on the user's
   request; the tool itself asks the user before it overwrites an existing version, and before it imports
   a `.car` at all — see **import-integration**),

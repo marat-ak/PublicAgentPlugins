@@ -93,6 +93,11 @@ deployment that holds them.
 - **The file** never comes to you — the export answers with its file id and name, and the user sees it
   only when you present it. Putting an archive INTO an instance is a separate step with its own rules (the
   import-integration skill).
+- **What is inside a deployment file** (the one just exported, or one the user uploaded) =
+  `oic_inspect_archive` with its file id: the deployment it is the archive of and the list that
+  deployment was saved with, every integration, connection, lookup and event type in it, each with its
+  path. To read or compare ONE of its integrations, load that one — `oic_load_iar` with the file id and
+  the integration's code.
 
 ## Connections in a project
 To give a project its own copy of a connection, create it in the project starting from the standalone one
