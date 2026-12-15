@@ -141,7 +141,8 @@ The `select` field (inside `fields`; the renderer stringifies the whole block):
 
 ### Finding the BOSS object and its attribute names
 
-- Corpus: `fai_bo_search` narrowed to BOSS resource paths (`/api/boss/data/objects/`) → Studio
+- Corpus (shipped examples — a path found there is not proof the user's pod serves it, a miss not
+  proof it is absent): `fai_bo_search` narrowed to BOSS resource paths (`/api/boss/data/objects/`) → Studio
   BOs whose functions call a BOSS object; `fai_bo_get` → their resource paths
   (`…/objects/ora/<family>/<product>/v1/<object>`).
 - Pod (when the user asked for the pod — **pod-operations**): `fai_cli`

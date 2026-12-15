@@ -22,21 +22,46 @@ Format authority: `skills/aistudio/references/prompts/workflow-node-prompts/bo-f
 
 Still ambiguous → one targeted question. Never `do-create-bo` for a "BO tool" request.
 
-## Finding the BO and function — corpus first, pod second
+## Finding the BO and function — the corpus shows examples, the pod holds the inventory
 
-1. `fai_bo_search` → candidates with their function names; `fai_bo_get` → functions with
+The corpus is Oracle's shipped examples: function and parameter contracts to learn from and copy.
+It is NOT a list of what a pod holds — a customer's own BOs are never in it. A corpus hit does not
+prove the BO is on the user's pod; a corpus miss says nothing about what is there.
+
+1. `fai_bo_search` → shipped candidates with their function names; `fai_bo_get` → functions with
    parameters and resource paths. Broaden terms (singular/plural, parent/child record, synonyms)
-   before declaring "no source".
+   before concluding the corpus has no example.
 2. Present candidates in terms of the user's functionality; the user confirms ONE. A user-named
    BO/function takes precedence over similar search hits — no silent substitution.
-3. Pod lookup (`list-supported-business-objects` via `fai_cli`; the text search
-   `search-business-objects` is denied — it needs the Studio UI's own proxy) only when the user
-   asked for the pod (**pod-operations**); it may return the function metadata you need directly.
+3. What EXISTS on the user's pod is answered only by the pod lookup (`list-supported-business-objects`
+   via `fai_cli`, filtered; the text search `search-business-objects` is denied — it needs the
+   Studio UI's own proxy); it may return the function metadata you need directly. The pod is
+   touched only on the user's ask (**pod-operations**) — so when no shipped example fits, before
+   proposing a new BO, and before saying a BO does not exist: ASK (`AskUserQuestion`) whether to
+   check their instance (connect + the filtered list) or whether they name the BO code. Never
+   conclude "no BO exists" or recommend creating one from a corpus miss alone.
 4. A BO that exists in the corpus but not in the user's workspace must be exported with the
    workflow: `fai_example_copy` of that BO alone puts the `.bo` under `src/businessObjects/` so
-   `fai_export`'s dependency closure finds it (an `ORA_` BO is Oracle
-   seeded and usually already present on the pod — keep its code; only workflows/apps you build
-   get your own codes).
+   `fai_export`'s dependency closure finds it (an `ORA_` BO is Oracle-seeded content — keep its
+   code; its presence in the corpus does not prove the user's pod has it; only workflows/apps you
+   build get your own codes).
+
+## Adding a function to a `.bo` — the BO's `objectSource` decides the command
+
+- Fusion BO (`objectSource` `ADF_BC` or `SPECTRA` — ADF BC / Spectra): the function comes from the
+  pod's specification — `do-create-bo-function-from-operation` with an `operationId` the
+  specification lists. That needs a connected pod; `pod-required` there → stop and ask
+  (**pod-operations**), never another command instead.
+- `NonFusionOracleSource` / `HCM_SEARCH` BO: `do-add-bo-function` — these have no specification;
+  name, method, path, parameters, headers and body come from the user.
+- By-hand `do-add-bo-function` on a Fusion BO is the exception, for an operation the pod's
+  specification does not list: its URL and parameters are unchecked and may fail at run time. Say
+  beforehand what you are about to propose (BO, function, method, path, headers, parameter and
+  body names) and why the specification does not cover it. The approval is the tool's own dialog
+  to the user — never your question, never a flag. Declined → nothing was written and the call is
+  not repeated: offer the checked path (connect the pod on their ask, then from-operation).
+- A function's path, parameter names and example payloads are facts from the specification, the
+  pod or the user — never from memory.
 
 ## `BO_FUNCTION` node (non-derivable facts)
 
@@ -78,3 +103,4 @@ Still ambiguous → one targeted question. Never `do-create-bo` for a "BO tool" 
 - Persisting `family`/`product` or the whole search result in the node metadata.
 - Referencing `$output.<field>` the function does not return.
 - Building prompts that assume BO fields before the BO is confirmed.
+- Adding a Fusion BO's function by hand because the pod is not connected.

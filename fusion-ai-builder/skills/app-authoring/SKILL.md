@@ -26,7 +26,9 @@ or continue with this scope?" via `AskUserQuestion`.
 
 - Data source first: business-record apps need a confirmed BO/tool/workflow producer. Search
   (`fai_bo_search`, broaden terms) before asking; present candidates in terms of the requested
-  functionality; never pick silently. Context/attachments/user prompt are not data sources.
+  functionality; never pick silently. The search reads shipped examples, not the user's pod: a
+  miss is never "no source" (**business-objects-and-tools** §Finding the BO and function).
+  Context/attachments/user prompt are not data sources.
 - `InitDisplay` is required first-load behavior backed by retrieved data; a prompt-only startup
   panel is fabrication. If unclear, ask what it should retrieve.
 - Actions/communications: search for supportable options before recommending "omit for now";
@@ -149,7 +151,8 @@ CONVERSATION variables.
 ## App artifact (`.app`) — CLI surface
 
 `do-create-app` (through `fai_cli`) then `do-add-agent` (an app agent is an EXISTING workflow:
-confirm the code exists in the workspace tree or corpus; several plausible → ask), `do-add-action`
+confirm the code exists in the workspace tree or corpus — a corpus hit is a shipped example, not
+proof the user's pod holds it; several plausible → ask), `do-add-action`
 (initial `onInvokeSteps` array), `do-add-template` + `do-add-communication` (every app-config
 communication needs a `templateId` and `applicableAgent` codes), `do-modify-app-config` for role
 fields, then `validate-app` once, then `fai_validate`.

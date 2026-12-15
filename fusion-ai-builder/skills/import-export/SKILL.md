@@ -22,7 +22,7 @@ unverified. Saving to / fetching from a pod instead: skill **instance-import-exp
   objects (`BO_FUNCTION`, `DOCUMENT_PROCESSOR`, tools), deeplinks (tools), policies (`POLICY`).
 - NOT bundled: policy templates, connector instances, a customization parent
   (`sourceWorkflowCode`), a policy's generation context (`context.workflowContext`), and some
-  standard seeded BOs/tools that exist on every pod.
+  standard seeded BOs/tools (left to the target pod — no export shows whether it holds them).
 - Server ids: exported workflows carry no `workflowId` / `$id`; every other kind keeps its server
   id (`agentId`, `toolId`, `topicId`, `deepLinkId`, `supportedObjectId`, policy `id`).
 - **App export = one JSON file** with `code`, `name`, `internalName`, `internalDescription`,
@@ -53,7 +53,8 @@ unverified. Saving to / fetching from a pod instead: skill **instance-import-exp
    target file's same field) or by `specification.baseObjectCode` (Oracle sample deep link tools).
 4. Read the result: `files[]` is the exact package; `missing[]` / `warnings[]` name every
    reference that is NOT in the workspace (never dropped) — it must already exist on the target or
-   the import fails. Seeded `ORA_` content usually exists on every pod; your own must be added
+   the import fails. Nothing here checks the target: a seeded `ORA_` code is not on a pod because
+   the corpus has it — name each such code as required there, unverified; your own must be added
    (`fai_example_copy` or build it). A connector tool's KM connector binding is always listed:
    connector instances are server records and never travel in a file. Report `warnings[]` verbatim.
 5. Version: first delivery `v1`, every later change bumps. The stamp lands on the root's exported

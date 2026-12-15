@@ -48,8 +48,9 @@ Format authority for what needs a pod: `skills/aistudio/references/prompts/artif
 No free-text search for a BO, tool or agent on a pod: `search-business-objects`,
 `search-deeplink-tools`, `search-external-rest-tools`, `search-document-tools` and `search-agents`
 are denied (they run through the Studio UI's own streaming proxy, which a pod does not serve). Use a
-`list-*` command with its filters, the corpus (`fai_bo_search`, `fai_examples_search`), or the user's
-code. Workflows have their own lookup — next section.
+`list-*` command with its filters, or the user's code. The corpus (`fai_bo_search`,
+`fai_examples_search`) is Oracle's shipped examples, never a substitute: it does not show what
+this pod holds. Workflows have their own lookup — next section.
 
 ## Find a workflow by name or code
 
@@ -80,9 +81,15 @@ run, debug or open it):
 ## Rules
 
 - **Never publish.** `do-publish-*` is denied; do not flip status, call REST, or script around it.
-- `pod-required` → the workspace has no connection: connect it (ask which instance if unclear); do
-  not retry blindly. `auth-required` → the sign-in loop above, then repeat the call once; a second
-  `auth-required` right after a completed sign-in → tell the user, do not loop.
+- `pod-required` → the command needs a pod and the workspace has no connection. The user already
+  asked for the pod and named the instance for this work → connect it, then repeat the call.
+  Otherwise STOP: tell the user what needs the pod and why, and ask (`AskUserQuestion`) whether to
+  connect and to which instance; connect only on their yes. Never route around it with another
+  command that runs without a pod (building by hand what the pod would have supplied), never retry
+  blindly. "Pod only on the user's ask" and this rule are one rule: the ask is HOW the pod gets
+  used, not a reason to work without it.
+- `auth-required` → the sign-in loop above, then repeat the call once; a second `auth-required`
+  right after a completed sign-in → tell the user, do not loop.
 - `not-configured` from `fai_pod_connect` or a pod tool = the instance's login attributes for this
   agent in setup, or a sign-in scope (for example `fa`), are missing or wrong (the message names
   them); an admin fixes them in `/setup` — report it verbatim, do not retry, work around it or ask
@@ -108,7 +115,8 @@ run, debug or open it):
 - Connecting "to be helpful" before the user asked (offering "connect + save" is an ask; connecting is not).
 - Asking the user for a host, password, token or CLI setting — there is nowhere to put one; the
   sign-in is the credential and the instance's setup attributes are the settings.
-- Treating `pod-required` / `auth-required` as a result and moving on.
+- Treating `pod-required` / `auth-required` as a result and moving on, or answering `pod-required`
+  with a different command that needs no pod.
 - Reading an empty `search-workflows` answer as "the workflow does not exist" — look it up with
   `fai_pod_workflows`.
 - Fetching over a local edit (forced) without the user's yes.

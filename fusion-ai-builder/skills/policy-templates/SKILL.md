@@ -24,4 +24,5 @@ Format authority: `skills/aistudio/references/prompts/policy-store-builder.md` +
   `id` when it has one — a template fetched from one pod carries that pod's `id`.
 - A remote `do-delete-policy-template` also deletes on the pod: ask, then repeat it confirmed.
 - A policy export carries its template when the template is in the workspace; a seeded template
-  is listed in `missing[]` (it exists on every pod).
+  is listed in `missing[]` — the target pod must hold it, and only the pod shows whether it does
+  (`list-policy-templates`).

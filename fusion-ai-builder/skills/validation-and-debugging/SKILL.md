@@ -21,7 +21,7 @@ Its verdict = Oracle's `validate-<kind>` (all 14 types) merged with our checks:
 | structural: duplicate node codes | two nodes with the same `code` | `do-modify-node` with a new code / delete the stray |
 | structural: missing convergence target | a `CONDITION` / `SWITCH` / `PARALLEL` (any nesting level) without node-level `convergenceTargetId` — Oracle requires it; `do-create-node` does not write it | `fai_workflow_node_struct` (the node where the branches rejoin, same scope, or `end`) |
 | warning: server id | `workflowId` / `$id` / app `id` written by a pod fetch or save | none — `fai_export` strips them; never hand-edit |
-| warning: missing reference | anything the artifact's dependency closure references that is not under `src/` (any nesting level, any of the 14 kinds) | add the artifact or accept it as pod-seeded (`ORA_`) and say so |
+| warning: missing reference | anything the artifact's dependency closure references that is not under `src/` (any nesting level, any of the 14 kinds) | add the artifact, or — an `ORA_` code — report it as required on the target pod, unverified (the corpus holding it does not prove the pod does) |
 
 Oracle's validator is stricter than the pod: shipped seeded workflows can fail it (typically
 `CONDITION` guards written as bare data values). Fix what you own; report what you inherited.
@@ -35,6 +35,10 @@ Oracle's validator is stricter than the pod: shipped seeded workflows can fail i
 - Never "repair" by hand-editing JSON when a `do-modify-*` command or a `fai_*` editing tool
   (`fai_wf_field_edit`, `fai_workflow_node_struct`) covers it; never delete nodes you were not
   asked to touch.
+- Never delete or blank content (a function example, a parameter, a field, a node) to get past
+  validation. An error that needs a real value (an example payload, an id, a path) → ask the user
+  for it, or fetch it from the pod on their ask (**pod-operations**); a placeholder removed is not
+  a repair.
 - Warnings are reported verbatim in the **Validation** section even when `ok:true`.
 
 ## Understanding a workflow

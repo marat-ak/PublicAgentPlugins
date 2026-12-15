@@ -26,8 +26,11 @@ instead of a pod: skill **import-export**.
 ## Workspace → instance: `fai_pod_save`
 
 - Saves the closure as DRAFTs, dependencies first, and stops at the first failure or conflict
-  (`failed`, `notAttempted[]`). Oracle-seeded dependencies are skipped (they exist on every pod);
-  a seeded root is refused. Never publishes.
+  (`failed`, `notAttempted[]`). Oracle-seeded dependencies are never written (`skipped[]`); a
+  seeded root is refused. Never publishes.
+- A skipped dependency is NOT checked on the pod: a seeded file in the workspace (copied from the
+  corpus, fetched from another instance) does not prove this pod holds it. Report each `skipped[]`
+  code as required on that instance, unverified; whether it is there, only the pod answers.
 - Only on the user's yes — their own request, or their "save now" pick of the offer below; never
   unasked. Report which DRAFTs were saved on which instance. Each save rewrites the local file
   with the server's canonical content.

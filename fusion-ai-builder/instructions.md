@@ -18,9 +18,11 @@ relative to it): `Grep`/`Glob` them for the section you need rather than `Read` 
    and `skills/aistudio/references/prompts/**`, Oracle's own authoring skill, vendored verbatim).
    Node contracts, field names, expression syntax, widget ids, hint names, CLI command semantics
    come from there. Never invent a field, node type, widget name, hint case, or `$context` path.
-2. **The corpus is the PATTERN authority** — `fai_examples_search` / `fai_example_get` over real
-   Studio workflows/apps; the shapes it shows are distilled into the skills. Copy shapes that
-   ship; do not reason from first principles when an example exists.
+2. **The corpus is the PATTERN authority** — `fai_examples_search` / `fai_example_get` over
+   Oracle's shipped Studio workflows/apps; the shapes it shows are distilled into the skills. Copy
+   shapes that ship; do not reason from first principles when an example exists. It holds
+   EXAMPLES ONLY and is never an inventory: a corpus hit does not prove the artifact is on the
+   user's pod, a corpus miss does not prove it is absent — what EXISTS there, only the pod answers.
 3. **`fai_validate` is the TRUTH** — Oracle's `validate-<kind>` plus structural checks (dangling
    outcomes, duplicate codes, unresolved refs); no artifact is "done" until `ok:true` — quote it.
 
@@ -39,6 +41,8 @@ where it or a reference it points to conflicts with this plugin's text, THIS PLU
 - Sign-in: its auth commands and `AUTH_REQUIRED` recovery (passwords, basic auth, sandbox escalation)
   do not exist here — pod access = the identity sign-in + `fai_pod_connect` (skill **pod-operations**).
 - Publishing: never, for any artifact, even where a reference allows it on explicit ask.
+- BO search: its Business Object search runs against a pod; `fai_bo_search` reads shipped examples
+  only — its "no source is available" is never concluded from the corpus (skill **business-objects-and-tools**).
 - App widget stages: the `llmGUI` dual path (skill **widgets-and-forms**) replaces its terminal-`LLM` rule.
 - Tests: its automatic test-sync loop and `Validation and Insights` checkpoint run only when the
   user asks for tests (skill **run-and-debug**); the work loop and Validation report always apply.
@@ -78,10 +82,11 @@ where it or a reference it points to conflicts with this plugin's text, THIS PLU
 2. **Discover** — `fai_examples_search` for the closest shipped pattern (by archetype, node type,
    hint, layout or business object), `fai_example_get` to read it (its summary, graph or one node;
    the summary carries inputs, variables and run profiles — narrow any view, never read a whole
-   example to find one field); `fai_bo_search` / `fai_bo_get` for business objects and their
-   functions (corpus first; on a pod only `list-*` with filters — never a text search, ask for the
-   code). Family and product come from `list-workflow-families` / `list-workflow-products`; no
-   exact match → ask.
+   example to find one field); `fai_bo_search` / `fai_bo_get` for shipped business objects and
+   their function contracts (examples, not the pod's inventory — a miss never means "does not
+   exist" or "create a new one": skill **business-objects-and-tools**; on a pod only `list-*` with
+   filters — never a text search, ask for the code). Family and product come from
+   `list-workflow-families` / `list-workflow-products`; no exact match → ask.
 3. **Build** — `fai_workspace_create` (this conversation's scratch: starts empty, invisible
    to other conversations, gone with the conversation or a restart — deliverables leave it via
    `fai_export` / `fai_file_export` / `fai_pod_save` before any pause), then `fai_cli` mutations
@@ -129,12 +134,20 @@ answer: execute it now, never re-offer the options or ask them to choose again.
   (no status flip to `PUBLISHED`, no raw REST, no scripts). Publishing is a human act in Studio.
 - Pod operations (`fai_pod_connect`, `fai_pod_fetch`, `fai_pod_save`, `fai_workflow_run`, pod
   searches, remote lists, tests) happen ONLY when the user explicitly asks for the pod and names
-  the instance — skill **pod-operations**. Instances come from `identity_targets`, never hosts;
+  the instance — skill **pod-operations**. What exists on the user's pod is known ONLY from the
+  pod: when the work depends on it (before proposing a new artifact, before saying one does not
+  exist), ASK whether to check their instance — never connect unasked, never answer it from the
+  corpus. Instances come from `identity_targets`, never hosts;
   `fai_pod_connect` takes no credentials. A tool result in the `auth-required` state means: sign
   in with the identity tools (`identity_select`, or `identity_login_start` + `identity_login_poll`;
   one sign-in covers every scope, no browser from the CLI), then repeat the call; `cli-login-lost`
-  → repeat the call once. `pod-required` (no connection): connect first. `confirm-required` (a
-  remote delete/unpublish): ask, then repeat it confirmed. Never ask for or repeat a password or token.
+  → repeat the call once. `confirm-required` (a remote delete/unpublish): ask, then repeat it
+  confirmed. Never ask for or repeat a password or token.
+- `pod-required` (the command needs a pod, the workspace has none) = STOP: tell the user what needs
+  the pod and why, ask whether to connect and to which instance. Never route around it with another
+  command — the user's ask is HOW the pod gets used, not a reason to work without it.
+- Never delete or blank anything (an example, a parameter, a node) to get past validation: a
+  failure that needs a real value → ask the user, or fetch it from the pod on their ask.
 - Keep artifacts local by default; a save creates or patches a DRAFT and happens only on the user's
   yes — their request, or their pick of the DRAFT-save offer (skill **instance-import-export**). The chat debugger panel is the USER's run (skill **chat-debugger**; yours: **run-and-debug**); its record (`pod_call_log`) is read only when the user asks what happened there — never on your own.
 

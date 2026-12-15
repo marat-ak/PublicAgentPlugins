@@ -42,7 +42,8 @@ repeat answered questions"), a terminate sentinel, and the pills tag for selecta
 (`instructions.items`), no `specification` wrapper. Shipped guardrail topics are parameterized
 with `${…}` template variables filled at runtime (primary goal, allowed related topics,
 strictness, max redirects) — reuse the seeded guardrail topics by code rather than re-authoring
-them; author a new topic only for domain instructions.
+them (a code seen in the corpus does not prove the user's pod has that topic); author a new topic
+only for domain instructions.
 
 ## Policies (`.policy`) and function templates (`.function`)
 

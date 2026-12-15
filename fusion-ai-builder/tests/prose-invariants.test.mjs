@@ -184,3 +184,25 @@ test('the DRAFT-save offer lives ONCE in instance-import-export, saves only on t
     assert.match(t, /\*\*instance-import-export\*\*/, `${name} must point to the skill`);
   }
 });
+
+test('pod-required is a stop-and-ask, never routed around; a Fusion BO function comes from the pod\'s specification; nothing is deleted to pass validation', () => {
+  const flat = (t) => t.replace(/\s+/g, ' ');
+  const pod = flat(readFileSync(join(skillsDir, 'pod-operations', 'SKILL.md'), 'utf8'));
+  const bo = flat(readFileSync(join(skillsDir, 'business-objects-and-tools', 'SKILL.md'), 'utf8'));
+  const val = flat(readFileSync(join(skillsDir, 'validation-and-debugging', 'SKILL.md'), 'utf8'));
+  const ins = flat(instructions);
+  // pod-required: stop, say what needs the pod and why, ask whether + which instance — in the always-on text and the skill
+  assert.match(ins, /`pod-required` \(the command needs a pod, the workspace has none\) = STOP: tell the user what needs the pod and why, ask whether to connect and to which instance\. Never route around it with another command/);
+  assert.match(pod, /Otherwise STOP: tell the user what needs the pod and why, and ask \(`AskUserQuestion`\) whether to connect and to which instance; connect only on their yes\. Never route around it with another command that runs without a pod/);
+  // the two rules read as one: the ask is how the pod gets used
+  for (const t of [ins, pod]) assert.match(t, /ask is HOW the pod gets used, not a reason to work without it/);
+  for (const t of [ins, pod]) assert.doesNotMatch(t, /`pod-required`[^.]*: connect first/);
+  // Fusion BO functions: the specification path; by-hand only through the tool's own dialog, announced beforehand
+  assert.match(bo, /Fusion BO \(`objectSource` `ADF_BC` or `SPECTRA`[^)]*\): the function comes from the pod's specification — `do-create-bo-function-from-operation`/);
+  assert.match(bo, /`NonFusionOracleSource` \/ `HCM_SEARCH` BO: `do-add-bo-function`/);
+  assert.match(bo, /By-hand `do-add-bo-function` on a Fusion BO is the exception, for an operation the pod's specification does not list: its URL and parameters are unchecked and may fail at run time\. Say beforehand what you are about to propose/);
+  assert.match(bo, /The approval is the tool's own dialog to the user — never your question, never a flag\. Declined → nothing was written and the call is not repeated/);
+  // validation is never passed by removing content
+  assert.match(val, /Never delete or blank content \(a function example, a parameter, a field, a node\) to get past validation\. An error that needs a real value[^→]*→ ask the user for it, or fetch it from the pod on their ask/);
+  assert.match(ins, /Never delete or blank anything \(an example, a parameter, a node\) to get past validation/);
+});
