@@ -1,6 +1,6 @@
 ---
 name: discovery
-description: Use for capability questions about the tenant across three shapes (catalog first: oic_catalog_search, counts/lists/reports via oic_catalog_sql) — FIND ("which integrations read email / talk to service Y / use adapter X?"), IMPACT ("what breaks if this connection changes?"), DIRECTION ("do we read or write system Z?"), plus the exhaustive inventory ("every system we talk to"). Search connections with the ONE call (oic_find_connections), expand to the integrations using each hit, blueprint only to confirm a shortlist. Also: CREATING or UPDATING a connection (search first, describe the adapter, ask; without secrets; either can start from a copy of another connection — standalone to project and back), TESTING a connection as it is saved (oic_test_connection), REFRESHING the metadata of a connection, standalone or in a project (oic_refresh_connection_metadata), its CREDENTIALS (password, client secret, API key: the user types them in the credentials page, oic_connection_panel — never in the chat), and EXPORTING / IMPORTING connections by file between scopes or instances (oic_export_connections / oic_import_connections).
+description: Use for capability questions about the tenant across three shapes (catalog first: oic_catalog_search, counts/lists/reports via oic_catalog_sql) — FIND ("which integrations read email / talk to service Y / use adapter X?"), IMPACT ("what breaks if this connection changes?"), DIRECTION ("do we read or write system Z?"), plus the exhaustive inventory ("every system we talk to"). Search connections with the ONE call (oic_find_connections), expand to the integrations using each hit, blueprint only to confirm a shortlist. Also: CREATING or UPDATING a connection (search first, describe the adapter, ask; without secrets; either can start from a copy of another connection — standalone to project and back), the FILES of its file properties (a certificate, a document, a JWT header or payload — from a reference connection, the user's attachment, or written from stated values) and CHANGING ITS SECURITY POLICY to match a reference connection (e.g. basic auth to OAuth JWT user assertion), TESTING a connection as it is saved (oic_test_connection), REFRESHING the metadata of a connection, standalone or in a project (oic_refresh_connection_metadata), its CREDENTIALS (password, client secret, API key: the user types them in the credentials page, oic_connection_panel — never in the chat), and EXPORTING / IMPORTING connections by file between scopes or instances (oic_export_connections / oic_import_connections).
 ---
 
 # Finding integrations, systems, and impact by connection
@@ -150,7 +150,8 @@ only on the user's choice. Then:
    has one) the property + per-policy definitions. Everything the user must choose comes from this
    metadata, never from memory — the same steps serve an adapter you have never seen.
 2. **Ask** (AskUserQuestion) for identifier, name, role, **standalone or which project**, security policy and
-   the non-secret values. Nothing is defaulted.
+   the non-secret values — and, for each file property of the chosen policy, where its file comes from
+   (§Files of a connection). Nothing is defaulted.
 3. **Create** — `oic_create_connection`. Secrets are never yours to carry: leave them out (a secret in the
    input is refused). A rejected result returns the definitions — show the errors, re-ask, retry. An
    existing identifier means it is taken — reuse it, rename, or update the existing one (below); create
@@ -159,14 +160,16 @@ only on the user's choice. Then:
    the connection and saves it with the test's outcome — say that the test ran, whether it passed, and
    OIC's own message when it failed (the connection is saved either way and stays unconfigured until a
    test passes). When a required value is missing — typically a credential — no test is run: tell the
-   user exactly which secrets, uploads and values the result lists; the credentials are entered as
-   §Credentials says, the test waits until then. Repeat any warnings.
+   user exactly which secrets, files and values the result lists; the credentials are entered as
+   §Credentials says, a missing file is set as §Files of a connection says, the test waits until then.
+   Repeat any warnings.
 
 ## Updating a connection
 
 `oic_update_connection` changes an EXISTING connection, standalone or in a project: its non-secret
-values, its security policy, its agent group. Only on the user's request, and only what they asked to
-change — everything else, a stored secret included, stays as it is.
+values, the files of its file properties (§Files of a connection), its security policy, its agent group.
+Only on the user's request, and only what they asked to change — everything else, a stored secret
+included, stays as it is.
 
 - **The confirmation is the TOOL's.** It asks the user itself, naming the connection, its scope and the
   properties that change; when active integrations use the connection it lists them and asks whether to
@@ -194,6 +197,59 @@ change — everything else, a stored secret included, stays as it is.
   An update with no value takes the connection's lock for its test — it is not for that.
 - **Secrets are never yours to carry** — a secret in the input is refused; the user enters it himself
   (§Credentials). A rejected result returns the definitions — show the errors, re-ask, retry.
+
+## Files of a connection
+
+Some properties of a connection take a FILE, not a text value — a certificate, a document, the header and
+the payload of a JWT policy. Which ones is in the adapter's definitions (the describe step, or the
+definitions a rejected result returns): never decide it from a property's name, and never assume a policy
+has or lacks one. Create and update both set such a file; the tool's own description says how a file is
+given.
+
+- **A file that exists goes by reference, never through you.** A file the server holds — above all the
+  file of ANOTHER connection, kept in the tree when you export that connection — by its tree path; a file
+  the user attached in the chat by its file id. Never read a file and paste it back, never ask the user to
+  paste a file's content into the chat.
+- **Reading a reference.** To see what a connection holds — its non-secret values, e.g. its username or
+  its URLs, and the content of its files — export it (`oic_export_connections`, that one connection; it
+  changes nothing) and read the record and the kept files with `oic_file_read`. Read only what the task
+  needs. A value OIC shows masked (asterisks) is no value: treat it as empty.
+- **A file you write.** Only when the user asked for generated content, and only from values that are
+  STATED — by the user, or read from the reference connection the user named. Start from the reference's
+  own file and change only what the user asked to change; every other field stays exactly as the reference
+  has it. Never invent an issuer, an audience, a key alias, a key id, a subject, a scope or any other
+  value: a value you cannot read and were not given is ASKED (AskUserQuestion). The file's name is the
+  user's choice or the reference file's — ask when neither is given. Before the call, tell the user in
+  one short list which fields the file will hold and where each value comes from, and go on only when
+  they agree.
+- **No file yet.** Ask the user to attach it in the chat, or to name a connection that already holds it.
+  Until then the connection is saved without a test and the result lists the file as still missing — say
+  so; never fill it with a placeholder.
+- **Report by name.** Results name the properties that were set — never repeat a file's content in your
+  answer beyond what the user asked to see.
+
+## Moving a connection to another security policy, like a reference connection
+
+"Make this connection use OAuth JWT user assertion like that one", "switch it from basic auth to …" — ONE
+update of the existing connection: the new policy, its values and its files together. The policy and the
+property names are whatever the definitions of that adapter say; the steps are the same for any of them.
+
+1. **Read both connections** (§Files of a connection, Reading a reference): the connection to change —
+   for what the new policy must be built from, e.g. its username — and the reference — its policy, its
+   non-secret values and its files. Name to the user what you read from which.
+2. **Settle every value of the new policy before the call.** Per property: taken unchanged from the
+   reference, derived as the user said (e.g. the subject of a generated payload = the username of the
+   connection being changed), or ASKED. The reference's values are a proposal, not a decision — a token
+   address, a scope or a key alias that the user has not confirmed for THIS connection is asked. A file
+   taken unchanged goes by its tree path; a file you write follows "A file you write" above. A secret of
+   the new policy is never yours: it is entered as §Credentials says after the update.
+3. **Update** — `oic_update_connection`, once, with the policy, its values and its files. The tool asks
+   the user itself (the policy change, the properties by name, the active integrations and whether to
+   reactivate them), tests before it saves, and asks again before it saves a failed test over a connection
+   that worked. The old policy's values and its stored secret are dropped by the change — tell the user
+   that before the call when the connection is in use.
+4. **Report** the test, the status and the reactivation exactly as the result gives them, and what is
+   still missing. A new connection instead of a change is the same with `oic_create_connection`.
 
 ## Testing a connection as it is saved
 
@@ -242,9 +298,15 @@ pass through you, so never read them out to pass them along.
 
 - Same adapter only, and never the connection itself. For a new copy the identifier, name and role are
   still the user's choice.
-- Carried: the non-secret values, the security policy, the agent group. What you pass explicitly wins.
-- Never carried: secrets (OIC never returns one) and file uploads — the result lists them; the
-  secrets go in as §Credentials says, the uploads in the OIC console.
+- Carried: every value OIC returns for the source in clear, whatever it is called — a secret one too: the
+  tool sets it itself and you never see it —, the files the source holds, the security policy, the agent
+  group. What you pass explicitly wins.
+- Never carried: a value OIC returned masked (asterisks) — that is no value; on an update the target keeps
+  its own — and a file whose content OIC did not return. The result lists each with its reason; a
+  credential that is still missing goes in as §Credentials says, a missing file as §Files of a connection
+  says.
+- A copy takes EVERYTHING the source has, its address included. To give a connection only the security
+  policy of another one, do not copy: §Moving a connection to another security policy.
 - One connection per call. Several = one call each, each on the user's go; name them to the user first.
 - Across instances there is no copy: export on one, import on the other (each needs its own sign-in).
 
@@ -278,7 +340,7 @@ itself, with the user's own sign-in; it never reaches you, a tool or the convers
   user holds its lock, it has no security policy yet (that is an update, on the user's choice), or its
   policy has nothing the user could type.
 - **Not on the page:** non-secret values, the policy and the agent group (§Updating a connection), and
-  file uploads — certificates, wallets, keys — which the user does in the OIC console.
+  the files of file properties (§Files of a connection).
 - **Do not reopen it unasked:** opening it again, or for another connection, replaces the page and what
   the user has typed is lost.
 - The tool exists only where the chat can show the page. When it is not among your tools, the user
@@ -293,7 +355,8 @@ the connections are named — every connection of a scope only when the user mea
 - **Export** — `oic_export_connections`: the user wants the connections as a FILE (backup, review, moving
   them to another instance) — one archive in the import format, or one `.json` per connection. Present the
   files with `ui_present_file` (instructions, Files for the USER). The result names what an import
-  elsewhere will need entered in the console (secrets, uploads).
+  elsewhere will need entered in the console (secrets, files) and where it kept each file a connection
+  holds (§Files of a connection).
 - **Import** — `oic_import_connections`: the user UPLOADED an export (the zip, or one connection `.json`)
   and wants those connections in the signed-in instance; an existing connection is skipped, never
   overwritten. A file the user edited to hold real passwords sets them — say so before importing. The
@@ -326,9 +389,9 @@ the user's console decision), `rejected` (the adapter is missing on the target, 
 definitions refuse — give the reason), `failed` (an Oracle error — report it). An upload that is not a clean
 export (unexpected entries, oversize, bad JSON) is refused WHOLE — report the listed entries.
 
-**Hand off**: per imported connection, the secrets to enter (OIC never returns a secret, so exported
-connections arrive without theirs — §Credentials, one connection at a time), the certificate / keystore
-uploads (the OIC console), and the missing required values. An imported connection is not tested until then. For one connection that list is in the status; for a bulk
+**Hand off**: per imported connection, the secrets to enter (OIC returns a secret masked, so exported
+connections arrive without theirs — §Credentials, one connection at a time), the files of its file
+properties (an import carries none — §Files of a connection), and the missing required values. An imported connection is not tested until then. For one connection that list is in the status; for a bulk
 run it is in the results file (present it with `ui_present_file`; read it yourself with `oic_file_read`
 at the stored tree path the result names, or search it with `oic_grep`), or,
 without one, give the counts and offer the file.
