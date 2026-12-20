@@ -177,7 +177,7 @@ Offer conversion when the channel changes ("you want to email this now → I'll 
 **Iterate LOCALLY until the user approves (RTF, XSL).** When modifying a layout AFTER a rendered result was
 already shared: edit → render **locally** (`renderTemplate`, reusing the real data XML from the earlier
 pod run) → Read + verify → share the new PDF → repeat until the user **approves**. Do NOT upload /
-`runReport` on the pod per tweak (uploads never overwrite → fresh path each time, WAF-throttled, proves
+`runReport` on the pod per tweak (a test-run upload never overwrites → fresh path each time, WAF-throttled, proves
 nothing while the layout is still moving). Pod upload + render happen **once, after approval** — see
 rendering-and-running §7. `.xpt` is the exception (no local render — pod each time).
 - **Inspect first** with `summarizeReportLayout` (an `.xsb` through `getFileSummary`).

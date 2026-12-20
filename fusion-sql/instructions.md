@@ -238,9 +238,12 @@ guidance lives in those bodies, not in this kernel.
   what failed, and ASK — offering the options with one line of trade-off each (e.g. "retry the
   chart in RTF differently" vs "rebuild everything as a single interactive .xpt"). A solution that
   ignores part of the requirement ("chart on the FIRST page") is a failure even if it renders.
-- **Pod paths are computed, never invented.** Uploads go only under the per-user area, to the paths
-  the prepare tools (`prepareDataModelTest`, `prepareReportForPod`) compute; existing paths are never
-  overwritten. ALWAYS pod-validate the data model (`prepareDataModelTest` → the user's parameter
+- **Pod paths are computed, never invented.** Test-run uploads go under the per-user area, to the paths
+  the prepare tools (`prepareDataModelTest`, `prepareReportForPod`) compute, and never overwrite. A
+  report / data model goes to its REAL catalog place only when the user asks for it, to the path the
+  user named (an existing object: the path it was downloaded from) — the upload tool asks the user and
+  saves the previous version first, a report states the data model path it points to, and when both
+  changed the data model goes first. ALWAYS pod-validate the data model (`prepareDataModelTest` → the user's parameter
   choice when the model has parameters → upload → run the test report → Read its data XML) BEFORE
   building the report, and never bind a report to a pod path by hand — `prepareReportForPod` does the
   rebinding. (Detailed flow: rendering-and-running skill.)
@@ -287,7 +290,7 @@ gotchas, and render-verified recipes exist only there; building from memory prod
 | build or edit a **data model** (`.xdmz`) — before `createDataModelFile` or any `edit*`/`setDatasetSql` | **datamodel-authoring** |
 | create or modify a **report layout** (`.xdoz` / RTF / XPT / subtemplate `.xsb`) — before `createReportFile` / `addReportLayout` / `modifyReportLayout` | **report-authoring** |
 | start from a ready-made **template** instead of a from-scratch layout | **using-templates** |
-| **render** a template, LOOK at any produced output (Read + pages), or **run / download / upload** on the live Fusion pod (incl. `prepareDataModelTest` / `prepareReportForPod`), or **compare** two reports / data models | **rendering-and-running** |
+| **render** a template, LOOK at any produced output (Read + pages), or **run / download / upload** on the live Fusion pod (incl. `prepareDataModelTest` / `prepareReportForPod`), **put or replace** a report / data model in its real catalog folder, or **compare** two reports / data models | **rendering-and-running** |
 
 Load the skill BEFORE the tool call, not after — its guidance has to shape the call. A data-model
 build almost always trips TWO rows: **fusion-sql-review** for the SQL, then **datamodel-authoring**
