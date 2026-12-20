@@ -10,7 +10,7 @@
     {
       "name": "fusion-sql",
       "source": "./fusion-sql",
-      "description": "Oracle Fusion Cloud SQL expert. Grounds every table/column/relation against the real Fusion schema via the fusion-schema MCP tools (EBS != Fusion), and asks one clarifying question when the request is ambiguous before emitting SQL.",
+      "description": "Oracle Fusion Cloud (ERP/HCM/SCM) agent for SQL and BI Publisher reporting. It works on the user's Fusion pod itself and does not only hand back SQL text. It creates new BI Publisher data models and reports, and modifies existing ones given their catalog path: dataset SQL, columns and groups, parameters, layouts. It tests them on the pod and saves them into their catalog folders. It runs reports and read-only SQL on the pod and returns the output, reads and compares existing reports and data models, and writes and reviews SQL for Oracle Fusion tables.",
       "category": "development",
       "author": { "name": "Marat Akselrod", "url": "https://github.com/marat-ak" }
     },

@@ -1,8 +1,66 @@
 {
   "name": "fusion-sql",
   "version": "0.1.0",
-  "description": "Oracle Fusion Cloud SQL expert. Grounds table/column/relation choices against the real Fusion schema via the fusion-schema MCP tools (EBS != Fusion), and asks one clarifying question when a request is ambiguous before emitting SQL.",
+  "description": "Oracle Fusion Cloud (ERP/HCM/SCM) agent for SQL and BI Publisher reporting. It works on the user's Fusion pod itself and does not only hand back SQL text. It creates new BI Publisher data models and reports, and modifies existing ones given their catalog path: dataset SQL, columns and groups, parameters, layouts. It tests them on the pod and saves them into their catalog folders. It runs reports and read-only SQL on the pod and returns the output, reads and compares existing reports and data models, and writes and reviews SQL for Oracle Fusion tables.",
   "author": { "name": "Marat Akselrod", "url": "https://github.com/marat-ak" },
   "homepage": "https://github.com/marat-ak/PublicAgentPlugins",
-  "keywords": ["oracle", "fusion", "sql", "text-to-sql", "mcp"]
+  "keywords": ["oracle", "fusion", "sql", "text-to-sql", "mcp"],
+  "a2a": {
+    "skills": [
+      {
+        "id": "write-sql",
+        "name": "Write or review Fusion SQL",
+        "description": "Writes or reviews Oracle Fusion SQL from a plain-language request. Returns SQL text.",
+        "tags": ["sql", "fusion"]
+      },
+      {
+        "id": "find-fusion-data",
+        "name": "Find where Fusion data lives",
+        "description": "Names the tables, columns, joins, flexfields, custom objects, PL/SQL APIs or OTBI subject areas that hold a piece of business data, and the SQL behind an existing report. Returns text.",
+        "tags": ["schema", "metadata"]
+      },
+      {
+        "id": "query-data",
+        "name": "Query pod data",
+        "description": "Runs a read-only query on the user's Fusion pod, or answers a question about its data. Returns rows as text, or a file when large.",
+        "tags": ["sql", "data"]
+      },
+      {
+        "id": "data-access-security",
+        "name": "Secure SQL by data access",
+        "description": "On request, writes SQL or builds a data model so each user sees only the rows Fusion data security allows them. Returns SQL, rows or the file.",
+        "tags": ["security", "sql"]
+      },
+      {
+        "id": "read-catalog",
+        "name": "Read and compare catalog objects",
+        "description": "Browses the pod's BI Publisher catalog, reads a report or data model by catalog path (queries, parameters, structure, layouts, the file) and compares two of them. Read-only.",
+        "tags": ["bi-publisher", "catalog"]
+      },
+      {
+        "id": "data-model",
+        "name": "Build or change a data model",
+        "description": "Builds a data model (a report's queries and structure), or changes one given its catalog path: dataset SQL, groups, parameters, lists of values, triggers. Tests it on the pod; returns the file.",
+        "tags": ["data-model", "bi-publisher"]
+      },
+      {
+        "id": "report",
+        "name": "Build or change a report",
+        "description": "Builds a report (data model, layout, rendered output) from a plain-language request, or changes an existing layout: print-grade RTF, interactive table or dashboard, text/CSV. Returns the files.",
+        "tags": ["reports", "bi-publisher"]
+      },
+      {
+        "id": "run-report",
+        "name": "Run a report",
+        "description": "Runs an existing report on the pod with given parameter values. Returns the output file: PDF, HTML, Excel, XML, CSV or text.",
+        "tags": ["reports", "bi-publisher"]
+      },
+      {
+        "id": "save-to-catalog",
+        "name": "Replace or create on the pod",
+        "description": "Puts a new or changed report or data model into its real catalog folder, replacing the original, or restores a backup.",
+        "tags": ["bi-publisher", "catalog", "pod-change"]
+      }
+    ]
+  }
 }
