@@ -1,6 +1,6 @@
 ---
 name: discovery
-description: Use for capability questions about the tenant across three shapes (catalog first: oic_catalog_search, counts/lists/reports via oic_catalog_sql) — FIND ("which integrations read email / talk to service Y / use adapter X?"), IMPACT ("what breaks if this connection changes?"), DIRECTION ("do we read or write system Z?"), plus the exhaustive inventory ("every system we talk to"). Search connections with the ONE call (oic_find_connections), expand to the integrations using each hit, blueprint only to confirm a shortlist. Also: CREATING or UPDATING a connection (search first, describe the adapter, ask; without secrets; either can start from a copy of another connection — standalone to project and back), the FILES of its file properties (a certificate, a document, a JWT header or payload — from a reference connection, the user's attachment, or written from stated values) and CHANGING ITS SECURITY POLICY to match a reference connection (e.g. basic auth to OAuth JWT user assertion), TESTING a connection as it is saved (oic_test_connection), REFRESHING the metadata of a connection, standalone or in a project (oic_refresh_connection_metadata), its CREDENTIALS (password, client secret, API key: the user types them in the credentials page, oic_connection_panel — never in the chat), and EXPORTING / IMPORTING connections by file between scopes or instances (oic_export_connections / oic_import_connections).
+description: Use for capability questions about the tenant across three shapes (catalog first: oic_catalog_search, counts/lists/reports via oic_catalog_sql) — FIND ("which integrations read email / talk to service Y / use adapter X?"), IMPACT ("what breaks if this connection changes?"), DIRECTION ("do we read or write system Z?"), plus the exhaustive inventory ("every system we talk to"). Search connections with the ONE call (oic_find_connections), expand to the integrations using each hit, blueprint only to confirm a shortlist. Also: CREATING or UPDATING a connection (search first, describe the adapter, ask; without secrets; either can start from a copy of another connection — standalone to project and back), the FILES of its file properties (a certificate, a document, a JWT header or payload — from a reference connection, the user's attachment, or written from stated values) and CHANGING ITS SECURITY POLICY to match a reference connection (e.g. basic auth to OAuth JWT user assertion), TESTING a connection as it is saved (oic_test_connection), REFRESHING the metadata of a connection, standalone or in a project (oic_refresh_connection_metadata), its CREDENTIALS (password, client secret, API key: the user types them in the credentials page, oic_connection_panel — never in the chat), REACTIVATING the integrations of one or several changed connections (oic_reactivate_integrations — once for all of them; what is still open or failed: oic_reactivation_status), and EXPORTING / IMPORTING connections by file between scopes or instances (oic_export_connections / oic_import_connections).
 ---
 
 # Finding integrations, systems, and impact by connection
@@ -174,11 +174,21 @@ included, stays as it is.
 - **The confirmation is the TOOL's.** It asks the user itself, naming the connection, its scope and the
   properties that change; when active integrations use the connection it lists them and asks whether to
   reactivate them. Do not ask the same thing first and do not repeat it. Declined = nothing changed.
-- **Tested before it is saved.** Passed: saved, configured again, and the integrations the user agreed to
-  are reactivated — Oracle does that asynchronously, so report it as requested and not as done until
-  their own status says so. Failed on a connection that was configured: nothing is saved, and the tool
-  asks the user whether to save anyway — that answer is theirs, never yours. Report OIC's message
-  either way.
+- **Tested before it is saved.** Passed: saved, configured again, and — when the user answered yes — its
+  integrations are sent for reactivation; Oracle does that asynchronously, so report it as requested and
+  not as done. The user answered no: say plainly that those integrations keep running with the OLD
+  values until they are reactivated (§Reactivating the integrations of connections). Failed on a
+  connection that was configured: nothing is saved, and the tool asks the user a second question that
+  shows OIC's message — whether to save anyway, or, when the update gives new files, whether to save and
+  test again: on some adapters (Oracle ERP Cloud is the known one) OIC can test a file only after it is
+  saved. That answer is theirs, never yours. Report OIC's message either way.
+- **Saved and tested again.** Passed: configured, and the reactivation the user answered before. The
+  second test failed: the new values are saved, the connection is NOT configured and not usable by
+  integrations, nothing was reactivated and nothing was rolled back — say exactly that, with OIC's
+  message, and ask the user what they want next. Never try another save or a roll-back on your own.
+- **A file the connection already holds is kept by the tool** — never pass a file again only to keep it.
+  After every save the tool checks that OIC still holds each file: when the result lists a file as not
+  applied, say so plainly — the connection may not work, and nothing was reactivated.
 - **A required value still missing** — typically a credential: it is saved without a test and is not
   usable until it is completed. The tool says so in its question; afterwards tell the user exactly what
   the result lists as still needed, and go on as §Credentials says.
@@ -197,6 +207,36 @@ included, stays as it is.
   An update with no value takes the connection's lock for its test — it is not for that.
 - **Secrets are never yours to carry** — a secret in the input is refused; the user enters it himself
   (§Credentials). A rejected result returns the definitions — show the errors, re-ask, retry.
+
+## Reactivating the integrations of connections
+
+An active integration keeps the values a connection had when the integration was last activated: after
+a connection changed — an update, new credentials from the credentials page, a change made in the OIC
+console — its integrations run with the OLD values until they are reactivated.
+`oic_reactivate_integrations` does that for one connection or for several at once;
+`oic_reactivation_status` only reads what is open.
+
+- **Only on the user's word.** A reactivation briefly restarts each integration. Offer it when a result
+  leaves integrations un-reactivated; never start it yourself.
+- **Several connections changed in a row → ONE reactivation at the end.** When the user is changing
+  several connections, tell them each update can be answered "do not reactivate" and that one
+  reactivation for the whole list follows when they say so: an integration that uses several of them is
+  then restarted once, not once per connection. Keep the list of the connections changed in this
+  conversation and name it to the user before the call.
+- **One place per call.** Standalone connections together; the connections of one project together.
+- **The TOOL asks what to reactivate.** It shows the user the counts in two groups: the integrations
+  that need it (a connection they use was saved after their last update, or their last reactivation
+  failed), and those updated after the connection — already reactivated, or changed for another reason
+  such as the tracing level; nobody can tell which. Whether the second group is sent too is the USER's
+  choice: never choose for them, never ask the same thing first, and never present that group as known
+  to be done.
+- **Requested is not done.** OIC only accepts the requests and reactivates in the background. Report
+  what was requested; what OIC refused, what was not sent after a refusal and what the user left out are
+  NOT reactivated — name every such list that is not empty. Nothing is sent again on your own: a refusal
+  is reported with OIC's own message and the user decides.
+- **Did it finish, what is still open, what failed** → `oic_reactivation_status`, when the user asks and
+  before you state an outcome. Still pending = not finished. A failure flag can be an old one and
+  carries no reason: say that OIC flags it, not why.
 
 ## Files of a connection
 
@@ -324,21 +364,18 @@ itself, with the user's own sign-in; it never reaches you, a tool or the convers
   one line what to do there: fill the fields, press Test, then Save. A stored secret left empty is kept.
 - **You only requested the page.** Never say it is open, and never state an outcome you were not given.
 - **The outcome:** on the user's next message, read the page's `get_result` (app `connection-credentials`,
-  through `ui_app_tool`). It answers only whether it was saved, how the test went and what happened to
-  the reactivation — never a value, never OIC's message. Report exactly that; no result, or not saved →
-  say so and ask the user what they saw on the page.
-- **The reactivation is asked on the page, after the save** — only when active integrations use the
-  connection and the save followed a passed test. The answer is the user's: never answer for them, and
-  never ask the same thing in the chat. Read it from the result: pending = the page is still waiting for
-  their answer — tell them so and read the result again on their next message; requested = OIC accepted
-  it, not done until the integrations' own status says so; failed = it was not accepted, say so;
-  not requested = the user declined it or it was not offered; none = no active integration uses the
-  connection.
+  through `ui_app_tool`). It answers only whether it was saved and how the test went — never a value,
+  never OIC's message. Report exactly that; no result, or not saved → say so and ask the user what they
+  saw on the page.
+- **The page does not reactivate.** When the result says saved after a passed test and active
+  integrations use the connection, tell the user they keep running with the old credentials until they
+  are reactivated, and offer it (§Reactivating the integrations of connections).
 - **The page tests before it saves** and asks the user itself before it saves a failed test over a
   connection that worked — that answer is theirs.
 - **On a refusal say why and what comes first**, from its reason: the connection does not exist, another
-  user holds its lock, it has no security policy yet (that is an update, on the user's choice), or its
-  policy has nothing the user could type.
+  user holds its lock, it has no security policy yet (that is an update, on the user's choice), its
+  policy has nothing the user could type, or it holds a file — the page cannot send a file, so the user
+  enters the credentials of that connection in the OIC console.
 - **Not on the page:** non-secret values, the policy and the agent group (§Updating a connection), and
   the files of file properties (§Files of a connection).
 - **Do not reopen it unasked:** opening it again, or for another connection, replaces the page and what
