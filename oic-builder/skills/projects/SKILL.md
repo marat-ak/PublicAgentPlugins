@@ -1,6 +1,6 @@
 ---
 name: projects
-description: Use when working with OIC PROJECTS, the grouping — listing projects ("which projects are there", "what is in project X", "which project holds Y"), the integrations and lookups of a project or of the standalone scope, copying existing integrations INTO a project (oic_copy_integrations_to_project — by reference, same code/version — "add it to the project", "copy these into project X"), DEPLOYMENTS — ONE archive (.car) for several integrations of a project: creating a new deployment that holds them (oic_create_deployment), changing the integrations of an existing deployment (oic_update_deployment) and exporting a deployment as one file for the user (oic_export_deployment) — "create a deployment with all the active integrations of project X", "one deployment file with these integrations", "add this integration to the deployment", "export the project", "give me a single .car to deploy", and a project's own connections (pointer to the connection copy/import tools).
+description: Use when working with OIC PROJECTS, the grouping — listing projects ("which projects are there", "what is in project X", "which project holds Y"), creating a new project (oic_create_project), who may work in a project — owners, editors, viewers, monitors (oic_get_project_access, oic_update_project_access — "give Anna access to project X", "who can edit this project"), the integrations and lookups of a project or of the standalone scope, letting OTHER projects call an integration of a project — sharing it (oic_set_integration_sharing — "call it from project Y", "make it available to other projects"), copying existing integrations INTO a project (oic_copy_integrations_to_project — by reference, same code/version — "add it to the project", "copy these into project X"), DEPLOYMENTS — ONE archive (.car) for several integrations of a project: creating a new deployment that holds them (oic_create_deployment), changing the integrations of an existing deployment (oic_update_deployment) and exporting a deployment as one file for the user (oic_export_deployment) — "create a deployment with all the active integrations of project X", "one deployment file with these integrations", "add this integration to the deployment", "export the project", "give me a single .car to deploy", and a project's own connections (pointer to the connection copy/import tools).
 ---
 
 # Projects (grouping integrations under an OIC project)
@@ -30,6 +30,45 @@ OIC **projects** are a management grouping; project-scoped integrations live und
   `oic_lookup_usage`, `oic_export_lookup`, `oic_import_lookup`) act on a project's lookups when given the
   project, on the top-level lookups without it.
 
+## Create a project — `oic_create_project`
+Only on the user's request; its name and identifier are the user's — missing → ASK. **Who can work in it is
+the user's decision:** open (anyone can edit, view and monitor what is in it, within their own service role)
+or restricted (people and groups are given access afterwards). Said already → pass it. Not said → leave it
+out: the tool itself asks the user — never pre-ask it, never choose for them. The result says what access
+the project really has.
+
+## Who may work in a project — `oic_get_project_access`, `oic_update_project_access`
+Four roles: administrators (the owners — everything, incl. changing the access), editors, viewers, monitors
+(the runs, not the design). Each holds users and groups, or is open to everyone.
+- **Change only on the user's request, and name only what changes** — the tool keeps everybody else.
+- **People are found by name in Oracle.** When a name does not lead to exactly one user or group, the tool
+  answers with candidates: show them, the user chooses. Never pick one yourself, never make up an id.
+- The tool itself asks the user to confirm, and warns when no owner is left or the user may lose their own
+  right to change the access — never pre-ask it, never repeat it; a decline = nothing changed.
+- Only an owner or a ServiceAdministrator can change the access. A role never gives more than the person's
+  own service role allows.
+
+## Let other projects call an integration — `oic_set_integration_sharing`
+An integration in a project can be called by the integrations of its own project only, until it is shared.
+Shared = every other project can call it (OIC has no choice of projects), through a Local Integration step
+that needs NO connection of its own: prefer this to a REST connection back to the same instance.
+- **Is it shared already?** The integration's own record says so, and a project's list marks the shared ones.
+- **Only on the user's request**, for the version that is to be called. A standalone integration needs no
+  sharing: every project can call it. The reverse does not work: a standalone integration cannot call one
+  inside a project.
+- **An active version** has to be deactivated for the change. The tool does it all — deactivate, change,
+  activate again as it was — after asking the user once; never pre-ask it and never deactivate it yourself.
+  Its callers fail meanwhile, and a running schedule is stopped and stays stopped: remind the user to start
+  it in OIC.
+- **Not done is not done.** When a step failed, tell the user which one, what Oracle said, and how the
+  integration stands now — first of all when it is INACTIVE.
+- It can be called only while it is active; activating one that was not is the user's decision (activation
+  skill).
+- **Stop sharing** can break callers in other projects, and OIC does not list them: the tool itself asks the
+  user — never pre-ask it.
+- Then add the call in the other project: adapter-invokes skill, Local Integration — the target's project,
+  then the integration.
+
 ## Copy existing integrations INTO a project — `oic_copy_integrations_to_project`
 The designer's "Add to project" = `POST /projects/{projectId}/integrations/copy`.
 - **Copy BY REFERENCE — no export/import.** The source standalone integrations are UNTOUCHED (an ACTIVATED
@@ -47,10 +86,18 @@ The designer's "Add to project" = `POST /projects/{projectId}/integrations/copy`
   exists in the project you get 409 (no overwrite).
 - **Connections follow the project.** A project integration uses only its own project's connections, or
   connections shared from another project — never the global (standalone) ones. The copy behaves like an
-  import: each connection the integration needs that the project lacks is created in the project with EMPTY
-  credentials (its properties may be empty too).
-- **After a copy:** list the project's connections (`oic_find_connections` in that project's scope), tell
-  the user which ones need configuring, and do not activate before they are configured and tested.
+  import: each connection the integration needs that the project lacks is created in the project WITHOUT
+  its values: the credentials, and the address and other properties too.
+- **After a copy — finish the connections it created.** The copy's result names them, what each one lacks
+  and where its values can be copied from. For each: update it as a copy of that source right away
+  (discovery skill §Starting from another connection). The tool shows the user the values and asks; do not
+  ask first. Only then the credentials page, for what is still missing — a connection without its address
+  is not finished by a password.
+- **A connection the project already held is not new.** The result lists those apart. It may be configured
+  differently on purpose: never propose to overwrite it with the source's values. If it is not configured,
+  say so and let the user decide.
+- Tell the user about every connection that is still incomplete, and do not activate before all are
+  configured and tested.
 
 ## Deployments: ONE archive for several integrations — `oic_create_deployment`, `oic_update_deployment`, `oic_export_deployment`
 A deployment is a named set of integration versions of ONE project, and it is what a project is exported

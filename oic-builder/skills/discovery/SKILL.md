@@ -336,6 +336,14 @@ it — or UPDATE the one that is already there, e.g. the empty connections an in
 project — starting from the other connection. Both tools read the source themselves: its values never
 pass through you, so never read them out to pass them along.
 
+- **Copy = take everything.** That is what a copy is for. A connection that should start with only some
+  chosen values is a CREATE with those values, not a copy.
+- **The tool shows the values and asks — once.** Before it writes, it lists to the user every value it can
+  read (name and value; a secret one by name only), says what cannot be copied, and asks whether to copy
+  all. Never ask that yourself first, never one question per property. When the user answers "not all",
+  nothing was written: ask which names to leave out, then call again leaving exactly those out.
+- **The credentials page comes after the copy**, for what is still missing — never before it: the address
+  and the other values come from the source, the page takes credentials only.
 - Same adapter only, and never the connection itself. For a new copy the identifier, name and role are
   still the user's choice.
 - Carried: every value OIC returns for the source in clear, whatever it is called — a secret one too: the
@@ -345,9 +353,9 @@ pass through you, so never read them out to pass them along.
   its own — and a file whose content OIC did not return. The result lists each with its reason; a
   credential that is still missing goes in as §Credentials says, a missing file as §Files of a connection
   says.
-- A copy takes EVERYTHING the source has, its address included. To give a connection only the security
+- To give a connection only the security
   policy of another one, do not copy: §Moving a connection to another security policy.
-- One connection per call. Several = one call each, each on the user's go; name them to the user first.
+- One connection per call. Several = one call each, and the tool asks for each; name them to the user first.
 - Across instances there is no copy: export on one, import on the other (each needs its own sign-in).
 
 ## Credentials — the user types them, in the credentials page

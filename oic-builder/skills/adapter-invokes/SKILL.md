@@ -44,8 +44,9 @@ PATCH 500 (Cache null / ICS-18122) or subsequent creates 400. If you truly must 
     only the integrations outside every project). The context is an event field like the ones below.
   - With the project context a project combo follows (hasEvent) = the TARGET's project, then the
     integration combo (hasEvent): the ACTIVATED integrations of that context, each as code|version. Fire
-    them in that order, re-reading between. A target that is not among the options is not activated, or
-    lives in the other context / another project — say so; never send a value that is not an option.
+    them in that order, re-reading between. A target that is not among the options is not activated,
+    lives in the other context / another project, or — in another project — is not shared with other projects
+    (projects skill) — say so; never send a value that is not an option.
   - **Select Operation**: the operation the page arrives with stands when you leave it alone — every
     designer recording does. Another one is chosen as an event, like any option; no recording shows that, so
     read the summary page for the operation it names before generating.
