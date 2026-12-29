@@ -36,6 +36,7 @@ Format authority for what needs a pod: `skills/aistudio/references/prompts/artif
 | Need | Tool | Skill |
 |---|---|---|
 | Find a workflow by name or code (the pod's workflow list) | `fai_pod_workflows` | this skill, below |
+| Find an agent by part of its name, description or code (the pod's standalone agents; asked for reusable agents → report only `reusable:true` rows; agentic workflows and agent teams → `fai_pod_workflows`) | `fai_pod_agents`, then `fai_pod_fetch` kind agent | **instance-import-export** |
 | Pull an artifact + its dependencies | `fai_pod_fetch` | **instance-import-export** |
 | Save a DRAFT (+ dependencies) | `fai_pod_save` | **instance-import-export** |
 | Run a workflow (multi-turn: one `conversationId`), read the run | `fai_workflow_run` | **run-and-debug** |
@@ -45,8 +46,8 @@ Format authority for what needs a pod: `skills/aistudio/references/prompts/artif
 | Approval lookups | `fai_cli` `search-approval-users`, `list-approval-*` | **approvals** |
 | Generation from documents | `fai_cli` `do-generate-policy-functions`, `do-generate-function-implementation`, `do-generate-document-schema` (documents via `fai_file_put`) | **agents-topics-policies**, **document-schemas** |
 
-No free-text search for a BO, tool or agent on a pod: `search-business-objects`,
-`search-deeplink-tools`, `search-external-rest-tools`, `search-document-tools` and `search-agents`
+No free-text search for a BO or tool on a pod: `search-business-objects`,
+`search-deeplink-tools`, `search-external-rest-tools` and `search-document-tools`
 are denied (they run through the Studio UI's own streaming proxy, which a pod does not serve). Use a
 `list-*` command with its filters, or the user's code. The corpus (`fai_bo_search`,
 `fai_examples_search`) is Oracle's shipped examples, never a substitute: it does not show what
