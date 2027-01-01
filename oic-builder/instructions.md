@@ -239,8 +239,20 @@ designer. The steps below are for WRITES.
    locked" is fine).
 3. Open WITH the edit lock before any write (`oic_open_integration`, or `oic_open_workspace` when the
    archive and blueprint are already loaded); keep the returned wsid for every later call.
-4. **`oic_commit` after every logical chunk** (a node + its map, a branch, a fix). Uncommitted
-   changes die with the conversation — commit early, often.
+4. **Never wait with unsaved edits.** `oic_commit` after every logical chunk (a node + its map, a
+   branch, a fix) AND before every wait: a question to the user (yours or a tool's own), a sign-in, the
+   end of your turn. Why: when the sign-in goes unused past the idle limit, the server releases your
+   workspaces and drops the sign-in — an uncommitted edit is lost.
+   - Unfinished work is saved too: OIC accepts the commit of a draft with errors. Tell the user what is
+     unfinished. A commit never activates anything.
+   - The choices in an open wizard are NOT part of a commit: commit before you open one. If you must
+     wait inside a wizard, tell the user that step is not saved yet.
+   - **Not saved → say so BEFORE you wait**: what is not saved and why (the commit failed, the sign-in
+     has ended, a skill or the user says not to commit it). After a new sign-in, commit first.
+   - **Back after a pause and the workspace is gone** ("no workspace registered in this conversation",
+     `not-open`, or OIC calls the workspace id invalid): sign in, open the integration again and go on
+     from the saved state. Call `oic_unlock` first ONLY when the error says your own lock may remain, or
+     OIC calls the id invalid (§Lock safety applies). Tell the user if something unsaved was lost.
 5. `oic_verify` after commit = the fresh-workspace check that counts (see Verification discipline).
 6. When your task is done: final `oic_commit`, then **ASK to release** — the ask-the-user flow and
    `oic_release_workspace` live in the **workspace** skill (§Releasing when done). The LOCK RULE
